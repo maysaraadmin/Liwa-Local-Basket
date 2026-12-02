@@ -80,7 +80,7 @@ class PrivacyEvidenceTest extends TestCase
     /** AC6.1.3 */
     public function test_a_c6_1_3_consent_versioned(): void
     {
-        $order = (new PlaceOrder)->execute([
+        $order = app(PlaceOrder::class)->execute([
             'name' => 'Test User',
             'phone' => '0501234567',
             'pickup_slot_id' => PickupSlot::where('is_closed', false)->first()->id,

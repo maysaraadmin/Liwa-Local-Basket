@@ -197,24 +197,34 @@ class OrderResource extends Resource
                     ->form([
                         Forms\Components\Select::make('new_status')
                             ->label('New status')
-                            ->options([
-                                'pending' => 'Pending',
-                                'confirmed' => 'Confirmed',
-                                'ready' => 'Ready',
-                                'fulfilled' => 'Fulfilled',
-                                'cancelled' => 'Cancelled',
-                            ])
+                            ->options(fn (Order $record) => collect(Order::STATUSES)
+                                ->only($record->getValidTransitions())
+                                ->toArray())
                             ->default(fn (Order $record) => $record->status)
                             ->required(),
                     ])
                     ->action(function (array $data, Order $record) {
-                        $record->update(['status' => $data['new_status']]);
+                        $oldStatus = $record->status;
+                        $newStatus = $data['new_status'];
+
+                        if (! $record->canTransitionTo($newStatus)) {
+                            Notification::make()
+                                ->title('Invalid status transition')
+                                ->body("Cannot transition from {$oldStatus} to {$newStatus}")
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        $record->transitionTo($newStatus);
+
                         AuditLog::create([
                             'user_id' => Auth::id(),
                             'model_type' => Order::class,
                             'model_id' => $record->id,
                             'action' => 'status_changed',
-                            'changes' => ['to' => $data['new_status']],
+                            'changes' => ['from' => $oldStatus, 'to' => $newStatus],
                         ]);
                         Notification::make()
                             ->title('Order status updated')

@@ -3,31 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Services\OrderCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BasketController extends Controller
 {
+    public function __construct(
+        private OrderCalculator $calculator
+    ) {}
+
     public function index(): View
     {
         $basket = session('basket', []);
-        $products = Product::active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
-            ->whereIn('id', array_keys($basket))
-            ->get();
+        $calculation = $this->calculator->calculate($basket);
 
-        $lines = [];
-        $total = 0;
-
-        foreach ($products as $product) {
-            $quantity = (int) ($basket[$product->id] ?? 0);
-            $lineTotal = $quantity * (float) $product->price_aed;
-            $total += $lineTotal;
-            $lines[] = ['product' => $product, 'quantity' => $quantity, 'line_total' => $lineTotal];
-        }
-
-        return view('basket.index', ['lines' => $lines, 'total' => $total]);
+        return view('basket.index', [
+            'lines' => $calculation['lines'],
+            'total' => $calculation['total'],
+        ]);
     }
 
     public function add(Request $request): RedirectResponse

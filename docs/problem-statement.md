@@ -30,6 +30,17 @@ Each solves a slice. None is designed around the **post-visit return** or the **
 
 Supporting mechanics that make the two provable: a **provenance layer** (producer story, harvest date, farm location per basket) and a public **"keep-the-value" ledger** (AED retained in Al Dhafra vs. estimated leakage).
 
+## Current state vs. desired state
+
+| Dimension | Today (without Liwa Local Basket) | With Liwa Local Basket |
+|---|---|---|
+| Customer relationship | One-off transaction at the stall | Consented, repeatable reorder cycle |
+| Producer demand planning | Guesswork; over- or under-produce | Order data before harvest; slot-based pickup |
+| Producer time spent | Answering messages, managing DMs | Queued notifications; fulfilment coordination |
+| Value retention | Spending leaks out of Al Dhafra | AED stays in Al Dhafra; tracked on ledger |
+| Youth employment | Seasonal festival-stall work only | Paid micro-franchise operator role |
+| Purchase identity | Generic "farm box", no provenance | Tied to farm, harvest, place via provenance layer |
+
 ## What success looks like (measurable)
 - ≥ 30 real orders across ≥ 3 licensed producers during the pilot, with AED totals.
 - ≥ 1 **repeat order** after the festival (proves the retention thesis).

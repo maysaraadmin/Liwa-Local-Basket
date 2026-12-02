@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\PlaceOrder;
 use App\Contracts\PaymentGateway;
 use App\Models\PickupSlot;
-use App\Models\Product;
+use App\Services\OrderCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,26 +14,17 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
+    public function __construct(
+        private OrderCalculator $calculator
+    ) {}
+
     public function create(): View|RedirectResponse
     {
         $basket = session('basket', []);
-        $products = Product::active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
-            ->whereIn('id', array_keys($basket))
-            ->get();
+        $calculation = $this->calculator->calculate($basket);
 
-        if ($products->isEmpty()) {
+        if ($calculation['lines'] === []) {
             return redirect()->route('basket')->with('error', __('messages.empty_basket'));
-        }
-
-        $lines = [];
-        $total = 0;
-
-        foreach ($products as $product) {
-            $quantity = (int) ($basket[$product->id] ?? 0);
-            $lineTotal = $quantity * (float) $product->price_aed;
-            $total += $lineTotal;
-            $lines[] = ['product' => $product, 'quantity' => $quantity, 'line_total' => $lineTotal];
         }
 
         $slots = PickupSlot::with('location')
@@ -47,8 +38,8 @@ class CheckoutController extends Controller
         session(['checkout_token' => $token]);
 
         return view('checkout.index', [
-            'lines' => $lines,
-            'total' => $total,
+            'lines' => $calculation['lines'],
+            'total' => $calculation['total'],
             'slots' => $slots,
             'token' => $token,
         ]);

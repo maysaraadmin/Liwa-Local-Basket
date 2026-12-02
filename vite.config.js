@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
+import { imagetools } from 'vite-imagetools';
 
 export default defineConfig({
     plugins: [
@@ -15,6 +16,15 @@ export default defineConfig({
             ],
         }),
         tailwindcss(),
+        imagetools({
+            defaultDirectives: (url) => {
+                return new URLSearchParams({
+                    format: 'avif;webp;jpg',
+                    as: 'picture',
+                    widths: '320;640;1280',
+                });
+            },
+        }),
     ],
     server: {
         watch: {

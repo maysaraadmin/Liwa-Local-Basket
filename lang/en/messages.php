@@ -59,4 +59,16 @@ return [
     'payment_failed' => 'Payment failed',
     'payment_refunded' => 'Refunded',
     'payment_cancelled' => 'Payment was cancelled. You can try again.',
+
+    'order_confirmation_subject' => 'Order Confirmation - :reference',
+    'hello' => 'Hello :name,',
+    'order_confirmation_body' => 'Your order :reference has been received and is being prepared.',
+    'order_total' => 'Order total: :total',
+    'pickup_details' => 'Pickup at :location, :address on :date from :time',
+    'thank_you' => 'Thank you for supporting local Al Dhafra producers!',
+    'view_order' => 'View Order',
+    'payment_status' => 'Payment status: :status',
+    'payment_paid' => 'Paid',
+    'payment_unpaid' => 'Unpaid',
+    'payment_awaiting' => 'Awaiting payment',
 ];

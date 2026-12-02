@@ -1,0 +1,202 @@
+# GitLab CI Configuration - Open Source CI/CD
+# Works on GitLab.com (free tier) or self-hosted GitLab
+# Also compatible with Woodpecker CI, Drone CI with minor adjustments
+
+stages:
+  - lint
+  - test
+  - security
+  - build
+  - deploy
+
+variables:
+  # PHP and Composer
+  PHP_VERSION: "8.3"
+  COMPOSER_VERSION: "2"
+  # Node for frontend
+  NODE_VERSION: "20"
+  # Cache key prefixes
+  COMPOSER_CACHE_KEY: "composer-${CI_COMMIT_REF_SLUG}-${CI_PIPELINE_ID}"
+  NPM_CACHE_KEY: "npm-${CI_COMMIT_REF_SLUG}-${CI_PIPELINE_ID}"
+
+# Cache configuration
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - vendor/
+    - node_modules/
+    - .npm/
+  policy: pull-push
+
+# Default image
+default:
+  image: php:${PHP_VERSION}-cli-alpine
+  before_script:
+    - apk add --no-cache git unzip libzip-dev libpng-dev icu-dev oniguruma-dev postgresql-dev
+    - docker-php-ext-install -j$(nproc) pdo pdo_mysql pdo_pgsql zip intl opcache bcmath
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer --version=${COMPOSER_VERSION}
+    - composer install --prefer-dist --no-progress --no-interaction --ansi
+    - cp .env.example .env
+    - php artisan key:generate
+
+# Lint stage
+lint:php:
+  stage: lint
+  script:
+    - ./vendor/bin/pint --test
+  allow_failure: false
+
+lint:phpstan:
+  stage: lint
+  script:
+    - ./vendor/bin/phpstan analyse --memory-limit=256M
+  allow_failure: false
+
+# Test stage
+test:unit:
+  stage: test
+  services:
+    - name: redis:7-alpine
+      alias: redis
+  variables:
+    DB_CONNECTION: sqlite
+    DB_DATABASE: ":memory:"
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  script:
+    - php artisan migrate --force
+    - php artisan test --testsuite=Unit
+  coverage: '/Lines:\s+\d+\.\d+%/'
+
+test:feature:
+  stage: test
+  services:
+    - name: redis:7-alpine
+      alias: redis
+  variables:
+    DB_CONNECTION: sqlite
+    DB_DATABASE: ":memory:"
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+  script:
+    - php artisan migrate --force --seed
+    - php artisan test --testsuite=Feature
+  coverage: '/Lines:\s+\d+\.\d+%/'
+
+# Security audit stage
+security:composer:
+  stage: security
+  script:
+    - composer audit --no-dev --format=plain
+  allow_failure: false
+
+security:npm:
+  stage: security
+  image: node:${NODE_VERSION}-alpine
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - npm audit --audit-level=high
+  allow_failure: false
+
+# Frontend build stage
+build:frontend:
+  stage: build
+  image: node:${NODE_VERSION}-alpine
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - public/build/
+    expire_in: 1 week
+
+# Deploy stages (configure for your environment)
+deploy:staging:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H "$STAGING_HOST" >> ~/.ssh/known_hosts
+  script:
+    - rsync -avz --delete --exclude='.git' --exclude='node_modules' --exclude='vendor' --exclude='.env' ./ "$STAGING_USER@$STAGING_HOST:$STAGING_PATH/"
+    - ssh "$STAGING_USER@$STAGING_HOST" "cd $STAGING_PATH && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache"
+  only:
+    - develop
+  environment:
+    name: staging
+    url: https://staging.liwalocalbasket.ae
+  when: manual
+
+deploy:production:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H "$PRODUCTION_HOST" >> ~/.ssh/known_hosts
+  script:
+    - rsync -avz --delete --exclude='.git' --exclude='node_modules' --exclude='vendor' --exclude='.env' ./ "$PRODUCTION_USER@$PRODUCTION_HOST:$PRODUCTION_PATH/"
+    - ssh "$PRODUCTION_USER@$PRODUCTION_HOST" "cd $PRODUCTION_PATH && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache"
+  only:
+    - main
+  environment:
+    name: production
+    url: https://liwalocalbasket.ae
+  when: manual
+
+# Optional: Run on merge requests for preview
+deploy:review:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H "$REVIEW_HOST" >> ~/.ssh/known_hosts
+  script:
+    - REVIEW_PATH="${REVIEW_BASE_PATH}/${CI_COMMIT_REF_SLUG}"
+    - ssh "$REVIEW_USER@$REVIEW_HOST" "mkdir -p $REVIEW_PATH"
+    - rsync -avz --delete --exclude='.git' --exclude='node_modules' --exclude='vendor' --exclude='.env' ./ "$REVIEW_USER@$REVIEW_HOST:$REVIEW_PATH/"
+    - ssh "$REVIEW_USER@$REVIEW_HOST" "cd $REVIEW_PATH && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache"
+  only:
+    - merge_requests
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    url: https://$CI_COMMIT_REF_SLUG.review.liwalocalbasket.ae
+    on_stop: stop_review
+  when: manual
+
+stop_review:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H "$REVIEW_HOST" >> ~/.ssh/known_hosts
+  script:
+    - REVIEW_PATH="${REVIEW_BASE_PATH}/${CI_COMMIT_REF_SLUG}"
+    - ssh "$REVIEW_USER@$REVIEW_HOST" "rm -rf $REVIEW_PATH"
+  when: manual
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    action: stop

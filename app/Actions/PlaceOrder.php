@@ -7,13 +7,18 @@ use App\Models\Campaign;
 use App\Models\CampaignEvent;
 use App\Models\Order;
 use App\Models\PickupSlot;
-use App\Models\Product;
+use App\Notifications\OrderConfirmationNotification;
+use App\Services\OrderCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PlaceOrder
 {
     public const CONSENT_VERSION = 'v1';
+
+    public function __construct(
+        private OrderCalculator $calculator
+    ) {}
 
     /**
      * @param  array{name: string, phone: string, pickup_slot_id: int, notes: ?string, consent: bool, locale: string, source_qr_slug: ?string, payment_method?: string}  $data
@@ -37,32 +42,13 @@ class PlaceOrder
             throw ValidationException::withMessages(['pickup_slot_id' => __('messages.no_slots')]);
         }
 
-        $products = Product::active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
-            ->whereIn('id', array_keys($basket))
-            ->get();
+        $calculation = $this->calculator->calculateForOrder($basket);
 
-        if ($products->isEmpty()) {
+        if ($calculation['items'] === []) {
             throw ValidationException::withMessages(['basket' => __('messages.empty_basket')]);
         }
 
-        $items = [];
-        $total = 0;
-
-        foreach ($products as $product) {
-            $quantity = max(1, (int) ($basket[$product->id] ?? 0));
-            $lineTotal = $quantity * (float) $product->price_aed;
-            $total += $lineTotal;
-            $items[] = [
-                'product_id' => $product->id,
-                'producer_id' => $product->producer_id,
-                'quantity' => $quantity,
-                'unit_price_aed' => $product->price_aed,
-                'line_total_aed' => $lineTotal,
-            ];
-        }
-
-        return DB::transaction(function () use ($data, $phone, $slot, $items, $total) {
+        return DB::transaction(function () use ($data, $phone, $slot, $calculation) {
             $reference = 'LLB-'.str_pad((string) ((int) Order::max('id') + 1), 4, '0', STR_PAD_LEFT);
             $paymentMethod = ($data['payment_method'] ?? 'pickup') === 'card' ? 'card' : 'pickup';
 
@@ -78,12 +64,12 @@ class PlaceOrder
                 'status' => Order::STATUS_PENDING,
                 'locale' => $data['locale'] ?? app()->getLocale(),
                 'source_qr_slug' => $data['source_qr_slug'] ?? null,
-                'total_aed' => $total,
+                'total_aed' => $calculation['total'],
                 'payment_method' => $paymentMethod,
                 'payment_status' => $paymentMethod === 'card' ? 'awaiting' : 'unpaid',
             ]);
 
-            $order->items()->createMany($items);
+            $order->items()->createMany($calculation['items']);
 
             if ($campaignSlug = session('campaign_slug')) {
                 $campaign = Campaign::where('slug', $campaignSlug)->first();
@@ -100,6 +86,10 @@ class PlaceOrder
             }
 
             NotifyProducer::dispatch($order);
+
+            // Send customer confirmation notification (queued)
+            $order->load('items.product', 'slot.location');
+            $order->notify(new OrderConfirmationNotification($order));
 
             session()->forget(['basket', 'checkout_token']);
 

@@ -1,0 +1,103 @@
+# Woodpecker CI Configuration - Lightweight Open Source CI
+# Works with Woodpecker server (self-hosted) or woodpecker-ci.org
+# Compatible with Drone CI syntax
+
+pipeline:
+  lint:
+    image: php:8.3-cli-alpine
+    commands:
+      - apk add --no-cache git unzip libzip-dev libpng-dev icu-dev oniguruma-dev
+      - docker-php-ext-install -j$(nproc) pdo pdo_mysql pdo_pgsql zip intl opcache bcmath
+      - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer --version=2
+      - composer install --prefer-dist --no-progress --no-interaction
+      - ./vendor/bin/pint --test
+      - ./vendor/bin/phpstan analyse --memory-limit=256M
+
+  test:
+    image: php:8.3-cli-alpine
+    environment:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    commands:
+      - apk add --no-cache git unzip libzip-dev libpng-dev icu-dev oniguruma-dev
+      - docker-php-ext-install -j$(nproc) pdo pdo_mysql pdo_pgsql zip intl opcache bcmath
+      - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer --version=2
+      - composer install --prefer-dist --no-progress --no-interaction
+      - cp .env.example .env
+      - php artisan key:generate
+      - php artisan migrate --force --seed
+      - php artisan test
+    services:
+      redis:
+        image: redis:7-alpine
+
+  security:
+    image: php:8.3-cli-alpine
+    commands:
+      - apk add --no-cache git
+      - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer --version=2
+      - composer install --prefer-dist --no-progress --no-interaction --no-dev
+      - composer audit --no-dev --format=plain
+
+  security-npm:
+    image: node:20-alpine
+    commands:
+      - npm ci
+      - npm audit --audit-level=high
+
+  build-frontend:
+    image: node:20-alpine
+    commands:
+      - npm ci
+      - npm run build
+
+  deploy-staging:
+    image: alpine:latest
+    environment:
+      SSH_PRIVATE_KEY:
+        from_secret: ssh_private_key
+      STAGING_HOST:
+        from_secret: staging_host
+      STAGING_USER:
+        from_secret: staging_user
+      STAGING_PATH:
+        from_secret: staging_path
+    commands:
+      - apk add --no-cache openssh-client rsync
+      - eval $(ssh-agent -s)
+      - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+      - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+      - ssh-keyscan -H "$STAGING_HOST" >> ~/.ssh/known_hosts
+      - rsync -avz --delete --exclude='.git' --exclude='node_modules' --exclude='vendor' --exclude='.env' ./ "$STAGING_USER@$STAGING_HOST:$STAGING_PATH/"
+      - ssh "$STAGING_USER@$STAGING_HOST" "cd $STAGING_PATH && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache"
+    when:
+      branch: develop
+      event: push
+
+  deploy-production:
+    image: alpine:latest
+    environment:
+      SSH_PRIVATE_KEY:
+        from_secret: ssh_private_key
+      PRODUCTION_HOST:
+        from_secret: production_host
+      PRODUCTION_USER:
+        from_secret: production_user
+      PRODUCTION_PATH:
+        from_secret: production_path
+    commands:
+      - apk add --no-cache openssh-client rsync
+      - eval $(ssh-agent -s)
+      - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+      - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+      - ssh-keyscan -H "$PRODUCTION_HOST" >> ~/.ssh/known_hosts
+      - rsync -avz --delete --exclude='.git' --exclude='node_modules' --exclude='vendor' --exclude='.env' ./ "$PRODUCTION_USER@$PRODUCTION_HOST:$PRODUCTION_PATH/"
+      - ssh "$PRODUCTION_USER@$PRODUCTION_HOST" "cd $PRODUCTION_PATH && composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache"
+    when:
+      branch: main
+      event: push

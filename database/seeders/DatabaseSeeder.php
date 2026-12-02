@@ -16,9 +16,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $adminPassword = env('ADMIN_PASSWORD');
+        if (! $adminPassword && app()->environment('production')) {
+            throw new \RuntimeException('ADMIN_PASSWORD environment variable must be set in production');
+        }
+        $adminPassword ??= 'password'; // Only for local/dev
+
         User::updateOrCreate(
             ['email' => 'admin@liwalocalbasket.ae'],
-            ['name' => 'Admin', 'password' => Hash::make('password')],
+            ['name' => 'Admin', 'password' => Hash::make($adminPassword)],
         );
 
         $categories = [

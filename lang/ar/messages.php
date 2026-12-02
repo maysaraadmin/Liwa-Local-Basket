@@ -59,4 +59,16 @@ return [
     'payment_failed' => 'فشل الدفع',
     'payment_refunded' => 'مسترد',
     'payment_cancelled' => 'تم إلغاء الدفع. يمكنك المحاولة مرة أخرى.',
+
+    'order_confirmation_subject' => 'تأكيد الطلب - :reference',
+    'hello' => 'مرحباً :name،',
+    'order_confirmation_body' => 'تم استلام طلبك :reference وجارٍ تحضيره.',
+    'order_total' => 'إجمالي الطلب: :total',
+    'pickup_details' => 'الاستلام في :location، :address يوم :date من :time',
+    'thank_you' => 'شكراً لدعمك المنتجين المحليين في الظفرة!',
+    'view_order' => 'عرض الطلب',
+    'payment_status' => 'حالة الدفع: :status',
+    'payment_paid' => 'مدفوع',
+    'payment_unpaid' => 'غير مدفوع',
+    'payment_awaiting' => 'بانتظار الدفع',
 ];

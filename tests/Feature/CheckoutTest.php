@@ -82,7 +82,7 @@ class CheckoutTest extends TestCase
     /** AC2.2.2 */
     public function test_a_c2_2_2_phone_validation(): void
     {
-        $action = new PlaceOrder;
+        $action = app(PlaceOrder::class);
         $this->assertNull($action->normalizePhone('12345'));
         $this->assertSame('+971501234567', $action->normalizePhone('0501234567'));
         $this->assertSame('+971501234567', $action->normalizePhone('+971501234567'));
