@@ -35,7 +35,7 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 | 0.4 | Notifications & i18n foundation (existing) | S | 1 | ✅ | Sprint 0 |
 | 1 | Public catalog & browsing (FR-01–07) + i18n/RTL | M | 1 | ✅ | Sprint 1 |
 | 2 | Basket & checkout, consent, phone, idempotency (FR-08–18) | L | 1 | ✅ | Sprint 2 |
-| 3 | Pickup slot UI, confirmation, QR entry (FR-14,19–22) | M | | ⬜ | |
+| 3 | Pickup slot UI, confirmation, QR entry (FR-14,19–22) | M | 1 | ✅ | Sprint 3 |
 | 4 | Producer notifications end-to-end (FR-23–28) | M | | ⬜ | |
 | 5 | Reorder campaigns & opt-out (FR-37–42) | M | | ⬜ | |
 | 6 | Privacy/evidence, admin polish, go-live prep (FR-43–47) | L | | ⬜ | |
@@ -197,3 +197,38 @@ reference, consent, locale, source, queued `NotifyProducer`), one-time checkout 
 reference-gated confirmation, `throttle:5,1` on POST /checkout. 11 feature tests
 (AC2.1.1–AC2.3.3, S2.1–S2.3) green; full suite 23/23. FR-15 (customer message) is Should
 and deferred; confirmation page covers FR-14.
+
+---
+
+## Sprint 3: Pickup slot UI, QR entry, confirmation (FR-14, 19–22)
+**Definition of done:** a QR scan lands on the catalog with the source recorded, only
+selectable slots are offered, and the confirmation shows the full pickup details.
+
+### F3.1 QR entry point
+- [x] `GET /qr/{slug}` validates the slug, records it as the source, redirects to `/catalog`
+- [x] Invalid slug falls back to `/catalog` without error
+
+**Acceptance criteria**
+- AC3.1.1: Given a valid QR slug, when GET `/qr/{slug}`, then the visitor is redirected to `/catalog` and the slug is stored as the order source.
+- AC3.1.2: Given an invalid QR slug, when GET `/qr/{slug}`, then the visitor is redirected to `/catalog` without error.
+
+### F3.2 Pickup slot selection
+- [x] Closed and full slots are excluded from the checkout selector
+- [x] Exactly one slot is required per order
+
+**Acceptance criteria**
+- AC3.2.1: Given a closed slot, when loading checkout, then it is not offered.
+- AC3.2.2: Given a full slot (capacity reached), when loading checkout, then it is not offered.
+- AC3.2.3: Given checkout, when submitting without a slot, then it is rejected.
+
+### F3.3 Confirmation
+- [x] Confirmation shows reference, items, pickup location, address and time
+
+**Acceptance criteria**
+- AC3.3.1: Given a completed order, when opening `/orders/{reference}`, then the reference, items, pickup location, address and time are shown.
+
+### Progress notes
+(2026-12-02) Added `QrRedirectController` (`/qr/{slug}` validates slug, stores source,
+redirects to catalog), source-slug fallback in checkout, slot exclusion for closed/full
+slots (already via `isSelectable`), confirmation shows location/address/time. 7 feature
+tests (AC3.1.1–AC3.3.1, S3.1) green; full suite 30/30.

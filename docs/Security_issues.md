@@ -72,3 +72,15 @@
 - Can a user see someone else's order by changing an ID? (reference-gated, no listing)
 - Is PII (name/phone) exposed in responses or logs? (only on the reference-gated confirmation)
 - CSRF: all checkout forms carry the Laravel CSRF token (global control).
+
+## Sprint 3
+### Threats
+| ID | Threat | Area | Severity | Control | Test | Status |
+|---|---|---|---|---|---|---|
+| S3.1 | QR slug used for open redirect or injection | QR | Medium | Slug validated `[A-Za-z0-9_-]`; redirect only to the internal catalog | TN.S3.1 | ✅ |
+| S3.2 | Overbooking a slot via race | Slots | Medium | Capacity checked server-side at order time (`isSelectable`) | TN.3.5 | ✅ |
+
+### Business-logic abuse cases
+- Can the QR slug redirect off-site? (no — fixed internal redirect)
+- Can a full/closed slot be forced via a crafted `pickup_slot_id`? (re-validated in `PlaceOrder`)
+- Can one order carry two slots? (single `pickup_slot_id` column)
