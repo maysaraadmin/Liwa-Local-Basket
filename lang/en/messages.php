@@ -32,4 +32,13 @@ return [
     'language' => 'Language',
     'reorder' => 'Order again',
     'opt_out' => 'Opt out of messages',
+    'all' => 'All',
+    'category' => 'Category',
+    'producer' => 'Producer',
+    'no_products' => 'No products found.',
+    'view' => 'View',
+    'filter' => 'Filter',
+    'product' => 'Product',
+    'shop_local' => 'Shop local Al Dhafra produce',
+    'browse_catalog' => 'Browse the catalog',
 ];

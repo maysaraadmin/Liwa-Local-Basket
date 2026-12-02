@@ -1,0 +1,46 @@
+@extends('layouts.app')
+
+@section('content')
+@php
+    $stockColors = [
+        'available' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200',
+        'limited' => 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200',
+        'sold_out' => 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+    ];
+@endphp
+
+<nav class="text-sm text-stone-500">
+    <a href="{{ route('catalog') }}" class="hover:underline">{{ __('messages.catalog') }}</a>
+</nav>
+
+<h1 class="mt-2 text-2xl font-bold">{{ $producer->name_en }}</h1>
+<p class="text-stone-500">{{ $producer->name_ar }}</p>
+
+@if ($products->isEmpty())
+    <p class="mt-10 text-stone-500">{{ __('messages.no_products') }}</p>
+@else
+    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @foreach ($products as $product)
+            <article class="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
+                <div class="flex aspect-[4/3] items-center justify-center bg-stone-100 text-stone-400 dark:bg-stone-800">
+                    @if ($product->image_path)
+                        <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name_en }}" class="h-full w-full object-cover">
+                    @else
+                        <span class="text-sm">{{ __('messages.product') }}</span>
+                    @endif
+                </div>
+                <div class="flex flex-1 flex-col p-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-semibold">{{ $product->name_en }}</h3>
+                        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium {{ $stockColors[$product->stock_status] ?? '' }}">
+                            {{ __('messages.'.$product->stock_status) }}
+                        </span>
+                    </div>
+                    <p class="mt-1 text-sm text-stone-500">{{ $product->unit }}</p>
+                    <p class="mt-auto pt-3 font-semibold">AED {{ number_format((float) $product->price_aed, 2) }}</p>
+                </div>
+            </article>
+        @endforeach
+    </div>
+@endif
+@endsection
