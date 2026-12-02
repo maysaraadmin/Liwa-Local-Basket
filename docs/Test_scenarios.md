@@ -80,3 +80,11 @@ the criteria below. Every row is therefore a **gap** to close in the first sprin
 | ID | Covers threat | Scenario | Expected | Status |
 |---|---|---|---|---|
 | TN.S3.1 | S3.1 | GET `/qr/http://evil.com` | No off-site redirect | ✅ |
+
+## Sprint 4
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.4.1 | AC4.1.1 | feature | Order with items from two producers, run job | Two `notification_logs` rows `sent`; recipients are the producer emails | ✅ |
+| TN.4.2 | AC4.1.2, S4.2 | feature | Place an order | Notification job queued (not inline); scoped to the order | ✅ |
+| TN.4.3 | AC4.2.1, S4.1 | feature | Failing channel, run job | Log `failed` with error; admin alerted | ✅ |
+| TN.4.4 | AC4.3.1 | feature | Admin resends | New notification queued and logged | ✅ |

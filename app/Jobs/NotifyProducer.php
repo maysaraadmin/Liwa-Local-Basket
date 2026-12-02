@@ -33,32 +33,35 @@ class NotifyProducer implements ShouldQueue
 
     public function handle(): void
     {
-        $channelName = config('services.notification_channel', 'email');
-
-        $channel = $this->resolveChannel($channelName);
+        $channel = $this->resolveChannel(config('services.notification_channel', 'email'));
 
         $producers = $this->order->items->pluck('producer')->unique('id');
 
+        $failed = false;
+
         foreach ($producers as $producer) {
-            $log = NotificationLog::create([
-                'order_id' => $this->order->id,
-                'producer_id' => $producer->id,
-                'channel' => $channel->name(),
-                'recipient' => $channel->name() === 'email' ? $producer->email : $producer->phone,
-                'status' => NotificationLog::STATUS_QUEUED,
-                'attempts' => 0,
-            ]);
+            $log = NotificationLog::updateOrCreate(
+                [
+                    'order_id' => $this->order->id,
+                    'producer_id' => $producer->id,
+                    'channel' => $channel->name(),
+                ],
+                [
+                    'recipient' => $channel->name() === 'email' ? $producer->email : $producer->phone,
+                ],
+            );
 
             $result = $channel->send($this->order, $producer);
 
+            $log->increment('attempts');
             $log->update([
                 'status' => $result['status'] === 'sent' ? NotificationLog::STATUS_SENT : NotificationLog::STATUS_FAILED,
-                'attempts' => $log->attempts + 1,
                 'error_message' => $result['error'],
                 'sent_at' => $result['status'] === 'sent' ? now() : null,
             ]);
 
             if ($result['status'] !== 'sent') {
+                $failed = true;
                 Log::warning('Producer notification failed', [
                     'order' => $this->order->reference,
                     'producer_id' => $producer->id,
@@ -66,6 +69,25 @@ class NotifyProducer implements ShouldQueue
                 ]);
             }
         }
+
+        if ($failed) {
+            throw new \RuntimeException('Producer notification failed; will retry.');
+        }
+    }
+
+    public function failed(\Throwable $e): void
+    {
+        Log::error('NotifyProducer permanently failed', [
+            'order' => $this->order->reference,
+            'error' => $e->getMessage(),
+        ]);
+
+        NotificationLog::where('order_id', $this->order->id)
+            ->where('status', NotificationLog::STATUS_QUEUED)
+            ->update([
+                'status' => NotificationLog::STATUS_FAILED,
+                'error_message' => 'Max retries exceeded: '.$e->getMessage(),
+            ]);
     }
 
     protected function resolveChannel(string $name): NotificationChannel
