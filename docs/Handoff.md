@@ -1,5 +1,46 @@
 # Handoff
 
+## Sprint 6 Handoff: Privacy/evidence, admin polish, go-live prep (2026-12-02)
+**Status:** ✅ Done
+**Commit / PR:** 8bcbf88 (branch `sprint-6-golive`; hash recorded in follow-up commit) · tagged `v1.0.0`
+
+### Delivered
+- F6.1 Privacy & evidence — consent status/version/timestamp (FR-43), admin anonymize (FR-44), anonymized-only CSV export (FR-45), no card data (FR-46), checkout privacy note (FR-47) (ACs 3/3)
+- F6.2 Admin polish — dashboard counts incl. failed notifications (FR-35, NFR-16) (AC 1/1)
+- F6.3 Go-live prep — `docs/Go_live_checklist.md`, `docs/Operations.md`, `CHANGELOG.md` (ACs 2/2)
+
+### Not delivered / deferred
+- Nothing from Sprint 6. FR-15 and FR-42 remain deferred from earlier sprints.
+
+### Tests
+Unit 3/3 · Feature 44/44 (8 new PrivacyEvidenceTest + 36 prior) · Integration 0/0 · Security 8/8 (S1.1, S1.2, S2.1–S2.3, S3.1, S6.1, S6.2)
+
+### Security
+- Controls applied: anonymized-aware export masks PII (S6.1); schema has no card columns (S6.2).
+- Audit: manual mode-4 style review recorded in `docs/Security_issues.md`, no open High findings.
+- Open threats: none from Sprint 6.
+
+### Deviations from plan
+- Fixed two pre-existing defects surfaced by the new tests: `OrderExporter::getCompletedNotificationBody` return type (`?string` → `string`) and `User` now implements `FilamentUser` (admin panel was 403 outside `local`).
+
+### Known issues & tech debt
+- Baseline ACs (Sprint 0.x) still untested (I-001) — `check_docs.sh tests` exits 1 on these 9 only.
+- WhatsApp/Telegram stubs (I-002); FR-15 deferred; FR-42 deferred; no CI (D-001).
+
+### How to run / demo
+`php artisan migrate:fresh --seed` → `npm run build` → `php artisan serve`.
+Admin `/admin` → anonymize an order → Export (CSV shows `[anonymized]`); dashboard shows the five counts.
+
+### Next sprint should know
+- This is the final planned sprint; the MVP is feature-complete for the pilot. Next work is go-live execution per `docs/Go_live_checklist.md` and `docs/Operations.md`.
+- Respect D-001..D-005.
+
+### Metrics
+ACs passed first run: 6/8 (2 pre-existing defects fixed) · User-reported issues since last sprint: 0 · Open security findings: 0 (Sprint 6) · Tests: 47 (dated 2026-12-02) · Size planned: L, sessions used: 1 · Model and tokens/cost: not tracked
+
+### Review
+(pending planner review)
+
 ## Sprint 5 Handoff: Reorder campaigns & opt-out (2026-12-02)
 **Status:** ✅ Done
 **Commit / PR:** 157d18f (branch `sprint-5-reorder`; hash recorded in follow-up commit)
