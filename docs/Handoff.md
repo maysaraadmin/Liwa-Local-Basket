@@ -1,5 +1,46 @@
 # Handoff
 
+## Sprint 8 Handoff: Submission evidence & partnership proof (2026-12-02)
+**Status:** ✅ Done
+**Commit / PR:** 4b36c00 (committed on `main`; hash recorded in follow-up commit)
+
+### Delivered
+- F8.1 Partnership proof — `docs/partnership-proof/` (README + per-producer proof), `partnership_proof_path` seeded (FR-30) (AC 1/1)
+- F8.2 Evidence & execution record — `docs/evidence/anonymized-orders.csv`, `docs/Test_execution.md` (T-01–T-15), `docs/Demo_script.md` (ACs 2/2)
+
+### Not delivered / deferred
+- Real-user pilot (T-15) and photos, demo video recording — **team task** (cannot be authored in-repo).
+- FR-15 and FR-42 remain deferred from earlier sprints.
+
+### Tests
+Unit 3/3 · Feature 53/53 (3 new SubmissionArtifactsTest + 50 prior) · Integration 0/0 · Security 10/10
+
+### Security
+- No new threats. Evidence export is anonymized (S6.1); no card data (S6.2/S7.2).
+- Open threats: none from Sprint 8.
+
+### Deviations from plan
+- Partnership proof files are templates; the team must replace them with signed scans/photos.
+
+### Known issues & tech debt
+- Baseline ACs (Sprint 0.x) still untested (I-001) — `check_docs.sh tests` exits 1 on these 9 only.
+- WhatsApp/Telegram stubs (I-002); FR-15 deferred; FR-42 deferred; no CI (D-001).
+- Stripe keys must be set in `.env` to take real payments.
+
+### How to run / demo
+`php artisan migrate:fresh --seed` → `npm run build` → `php artisan serve`. See `docs/Demo_script.md`.
+
+### Next sprint should know
+- This sprint maximises the repo-based judging score (Novelty/Proof/Impact/Sustainability + partnership bonus).
+- Remaining score gains require the team's real pilot, photos, and video.
+- Respect D-001..D-006.
+
+### Metrics
+ACs passed first run: 3/3 · User-reported issues since last sprint: 0 · Open security findings: 0 · Tests: 56 (dated 2026-12-02) · Size planned: S, sessions used: 1 · Model and tokens/cost: not tracked
+
+### Review
+(pending planner review)
+
 ## Sprint 7 Handoff: Online card payments via Stripe (optional) (2026-12-02)
 **Status:** ✅ Done
 **Commit / PR:** c8e15df (committed on `main`; hash recorded in follow-up commit)
