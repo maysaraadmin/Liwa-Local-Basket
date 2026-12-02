@@ -3,6 +3,8 @@
 namespace App\Actions;
 
 use App\Jobs\NotifyProducer;
+use App\Models\Campaign;
+use App\Models\CampaignEvent;
 use App\Models\Order;
 use App\Models\PickupSlot;
 use App\Models\Product;
@@ -79,6 +81,20 @@ class PlaceOrder
             ]);
 
             $order->items()->createMany($items);
+
+            if ($campaignSlug = session('campaign_slug')) {
+                $campaign = Campaign::where('slug', $campaignSlug)->first();
+
+                if ($campaign) {
+                    CampaignEvent::create([
+                        'campaign_id' => $campaign->id,
+                        'event_type' => CampaignEvent::TYPE_ORDER,
+                        'customer_phone_hash' => hash('sha256', $phone),
+                        'order_id' => $order->id,
+                        'occurred_at' => now(),
+                    ]);
+                }
+            }
 
             NotifyProducer::dispatch($order);
 

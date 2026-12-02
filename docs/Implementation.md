@@ -37,7 +37,7 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 | 2 | Basket & checkout, consent, phone, idempotency (FR-08–18) | L | 1 | ✅ | Sprint 2 |
 | 3 | Pickup slot UI, confirmation, QR entry (FR-14,19–22) | M | 1 | ✅ | Sprint 3 |
 | 4 | Producer notifications end-to-end (FR-23–28) | M | 1 | ✅ | Sprint 4 |
-| 5 | Reorder campaigns & opt-out (FR-37–42) | M | | ⬜ | |
+| 5 | Reorder campaigns & opt-out (FR-37–42) | M | 1 | ✅ | Sprint 5 |
 | 6 | Privacy/evidence, admin polish, go-live prep (FR-43–47) | L | | ⬜ | |
 
 ---
@@ -266,3 +266,35 @@ accumulate), throws on failure to trigger 3× retry with backoff, `failed()` log
 alert and marks queued logs failed. Email content includes reference/items/qty/slot.
 Manual resend dispatches a new job. 4 feature tests (AC4.1.1–AC4.3.1) green; full suite
 34/34. FR-15 customer message still deferred (Should).
+
+---
+
+## Sprint 5: Reorder campaigns & opt-out (FR-37–42)
+**Definition of done:** a consented customer can be sent a trackable reorder link, land on
+a curated reorder page, place a repeat order linked to the campaign, and opt out of all
+future campaigns.
+
+### F5.1 Reorder landing & tracking
+- [x] `GET /reorder/{slug}` shows the campaign's curated products and records a click event
+- [x] A repeat order placed from the page records an `order` event linked to the campaign
+- [x] Trackable link uses the campaign slug (`/reorder/{slug}`)
+
+**Acceptance criteria**
+- AC5.1.1: Given a campaign slug, when GET `/reorder/{slug}`, then the curated landing is shown and a `click` event is recorded.
+- AC5.1.2: Given a reorder from the page, when the order is placed, then an `order` event links the order to the campaign.
+- AC5.1.3: Given a campaign, when the message is generated, then it contains the trackable `/reorder/{slug}` link.
+
+### F5.2 Opt-out & send
+- [x] `POST /reorder/{slug}/opt-out` stores the phone hash and excludes it from future sends
+- [x] `SendCampaign` logs a `sent` event per recipient and skips opt-outs
+
+**Acceptance criteria**
+- AC5.2.1: Given a phone, when opting out, then it is excluded from future campaign sends.
+- AC5.2.2: Given a campaign, when `SendCampaign` runs, then opt-outs receive no `sent` event and non-opt-outs get one.
+
+### Progress notes
+(2026-12-02) Added `opt_outs` table + `OptOut` model, `SendCampaign` action (filters
+opt-outs, logs `sent` events, sets sent_at), `ReorderController` (landing records
+`click`, opt-out stores phone hash), `PlaceOrder` records an `order` event when a campaign
+is in session. 5 feature tests (AC5.1.1–AC5.2.2) green; full suite 39/39. FR-42 farm box
+page (Could) deferred.
