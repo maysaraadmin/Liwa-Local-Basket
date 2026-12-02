@@ -1,11 +1,26 @@
 <?php
 
+use App\Http\Controllers\BasketController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderConfirmationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'home'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog');
 Route::get('/catalog/{producer}', [CatalogController::class, 'producer'])->name('catalog.producer');
+
+Route::get('/basket', [BasketController::class, 'index'])->name('basket');
+Route::post('/basket', [BasketController::class, 'add'])->name('basket.add');
+Route::patch('/basket/{product}', [BasketController::class, 'update'])->name('basket.update');
+Route::delete('/basket/{product}', [BasketController::class, 'destroy'])->name('basket.remove');
+
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('checkout.store');
+
+Route::get('/orders/{reference}', [OrderConfirmationController::class, 'show'])->name('orders.show');
 
 Route::get('/locale/{code}', function (string $code) {
     if (in_array($code, ['en', 'ar'], true)) {

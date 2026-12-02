@@ -57,3 +57,18 @@
 - Can a user see inactive/unpublished products by guessing an ID? (active scope prevents it)
 - Can filter input alter the query (SQL injection)? (validated + bound)
 - Is any PII exposed on the public catalog? (no customer data on catalog)
+
+## Sprint 2
+### Threats
+| ID | Threat | Area | Severity | Control | Test | Status |
+|---|---|---|---|---|---|---|
+| S2.1 | Client tampers with price/total/quantity | Ordering | High | Totals recomputed server-side from DB prices; client values ignored | TN.S2.1 | ✅ |
+| S2.2 | Consent bypass (submit without consent) | Privacy | High | Server-side consent check blocks order | TN.S2.2 | ✅ |
+| S2.3 | IDOR on order confirmation | Access | Medium | Confirmation is reference-gated; no order listing | TN.S2.3 | ✅ |
+
+### Business-logic abuse cases
+- Can a user change a price, total, quantity or discount from the client? (no — recomputed)
+- Can an action be replayed or raced (double submit)? (one-time checkout token, AC2.3.2)
+- Can a user see someone else's order by changing an ID? (reference-gated, no listing)
+- Is PII (name/phone) exposed in responses or logs? (only on the reference-gated confirmation)
+- CSRF: all checkout forms carry the Laravel CSRF token (global control).

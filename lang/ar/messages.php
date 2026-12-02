@@ -41,4 +41,10 @@ return [
     'product' => 'المنتج',
     'shop_local' => 'تسوق منتجات الظفرة المحلية',
     'browse_catalog' => 'تصفح الكتالوج',
+    'quantity' => 'الكمية',
+    'remove' => 'إزالة',
+    'update' => 'تحديث',
+    'your_basket' => 'سلتك',
+    'order_summary' => 'ملخص الطلب',
+    'no_slots' => 'لا توجد مواعيد استلام متاحة الآن.',
 ];

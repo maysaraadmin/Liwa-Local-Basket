@@ -1,5 +1,46 @@
 # Handoff
 
+## Sprint 2 Handoff: Basket & checkout, consent, phone, idempotency (2026-12-02)
+**Status:** ✅ Done
+**Commit / PR:** 65eafe1 (branch `sprint-2-checkout`; hash recorded in follow-up commit)
+
+### Delivered
+- F2.1 Session basket — add/update/remove, qty ≥ 1, server-side AED total (ACs 3/3)
+- F2.2 Checkout form — name/phone/slot/notes/mandatory consent + privacy note, UAE phone normalization (ACs 2/2)
+- F2.3 `PlaceOrder` (transactional, server-recomputed totals, reference, consent, locale, source, queued `NotifyProducer`), one-time checkout token, reference-gated confirmation (ACs 3/3)
+
+### Not delivered / deferred
+- FR-15 customer confirmation message (Should) — confirmation page covers FR-14; outbound customer message deferred to Sprint 4.
+
+### Tests
+Unit 1/1 · Feature 22/22 (11 new CheckoutTest + 11 prior) · Integration 0/0 · Security 5/5 (S1.1, S1.2, S2.1, S2.2, S2.3)
+
+### Security
+- Controls applied: server-side totals (S2.1), server-side consent (S2.2), reference-gated confirmation + no listing (S2.3), CSRF, `throttle:5,1` on POST /checkout.
+- Open threats: none from Sprint 2.
+
+### Deviations from plan
+- Checkout token stored as string (Uuid object broke strict comparison).
+- `src` read from input (query or body).
+
+### Known issues & tech debt
+- Baseline ACs (Sprint 0.x) still untested (I-001).
+- WhatsApp/Telegram channels are stubs (I-002); customer message (FR-15) not sent.
+
+### How to run / demo
+`php artisan migrate:fresh --seed` → `npm run build` → `php artisan serve`.
+Catalog → Add to basket → /basket → /checkout (consent + phone) → /orders/{ref}.
+
+### Next sprint should know
+- Sprint 3 (pickup slot UI, QR entry) will build on `PickupSlot::isSelectable()` and the reference-gated confirmation.
+- Respect D-001..D-005; reuse `PlaceOrder` for any order-creation path.
+
+### Metrics
+ACs passed first run: 8/8 (after token stringify fix) · User-reported issues since last sprint: 0 · Open security findings: 0 (Sprint 2) · Tests: 23 (dated 2026-12-02) · Size planned: L, sessions used: 1 · Model and tokens/cost: not tracked
+
+### Review
+(pending planner review)
+
 ## Sprint 1 Handoff: Public catalog & browsing + i18n/RTL (2026-12-02)
 **Status:** ✅ Done
 **Commit / PR:** b283ba1 (branch `sprint-1-catalog-i18n`; hash recorded in follow-up commit)

@@ -34,7 +34,7 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 | 0.3 | Order management actions (existing) | M | 1 | ✅ | Sprint 0 |
 | 0.4 | Notifications & i18n foundation (existing) | S | 1 | ✅ | Sprint 0 |
 | 1 | Public catalog & browsing (FR-01–07) + i18n/RTL | M | 1 | ✅ | Sprint 1 |
-| 2 | Basket & checkout, consent, phone, idempotency (FR-08–18) | L | | ⬜ | |
+| 2 | Basket & checkout, consent, phone, idempotency (FR-08–18) | L | 1 | ✅ | Sprint 2 |
 | 3 | Pickup slot UI, confirmation, QR entry (FR-14,19–22) | M | | ⬜ | |
 | 4 | Producer notifications end-to-end (FR-23–28) | M | | ⬜ | |
 | 5 | Reorder campaigns & opt-out (FR-37–42) | M | | ⬜ | |
@@ -154,3 +154,46 @@ with correct RTL, filtered by producer and category.
 EN/AR toggle with `dir` switching, active-only query (product + producer). 10 feature
 tests added (AC1.1.1–AC1.3.2, S1.1, S1.2), all green. Screenshots captured at
 desktop/360px and AR for human visual confirmation (model cannot view images).
+
+---
+
+## Sprint 2: Basket & checkout, consent, phone, idempotency (FR-08–18)
+**Definition of done:** a guest can build a basket, check out with a valid UAE phone
+and mandatory consent, receive an order reference, and a producer notification is queued;
+double-submit creates exactly one order.
+
+### F2.1 Basket (session, no account)
+- [x] `BasketController`: add / update / remove, quantity ≥ 1, running AED total
+- [x] Basket page lists line items, quantities, total, continue CTA
+
+**Acceptance criteria**
+- AC2.1.1: Given active products, when adding to basket, then the basket shows items and quantities without login.
+- AC2.1.2: Given basket items, when viewing the basket, then the total equals Σ(quantity × price) in AED, computed server-side.
+- AC2.1.3: Given a basket, when setting a quantity below 1 or submitting empty, then it is blocked.
+
+### F2.2 Checkout form & validation
+- [x] Fields: full name, phone, pickup slot (selectable only), notes, mandatory consent + privacy note
+- [x] UAE phone normalization (`05x…` / `+9715x…` → `+9715…`)
+- [x] Consent enforced server-side; empty basket blocked
+
+**Acceptance criteria**
+- AC2.2.1: Given consent unchecked, when submitting, then the order is blocked with a clear message.
+- AC2.2.2: Given phone `12345`, then a validation error; `05x…` and `+9715x…` are accepted and normalized.
+
+### F2.3 PlaceOrder (transactional) + idempotency
+- [x] `PlaceOrder` action: validate → recompute totals → reference → persist order+items → dispatch `NotifyProducer` → clear basket
+- [x] One-time checkout token guards double submit
+- [x] Confirmation page by reference (no listing)
+
+**Acceptance criteria**
+- AC2.3.1: Given valid checkout, when submitting, then an order with reference, status `pending`, server total, locale and source slug is created and a notification is queued.
+- AC2.3.2: Given a double submit, then exactly one order is created.
+- AC2.3.3: Given a successful order, when opening `/orders/{reference}`, then the reference and summary are shown.
+
+### Progress notes
+(2026-12-02) Built session basket (add/update/remove, server total), checkout form
+(name/phone/slot/notes/consent + privacy note), `PlaceOrder` (server-recomputed totals,
+reference, consent, locale, source, queued `NotifyProducer`), one-time checkout token,
+reference-gated confirmation, `throttle:5,1` on POST /checkout. 11 feature tests
+(AC2.1.1–AC2.3.3, S2.1–S2.3) green; full suite 23/23. FR-15 (customer message) is Should
+and deferred; confirmation page covers FR-14.

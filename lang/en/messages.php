@@ -41,4 +41,10 @@ return [
     'product' => 'Product',
     'shop_local' => 'Shop local Al Dhafra produce',
     'browse_catalog' => 'Browse the catalog',
+    'quantity' => 'Quantity',
+    'remove' => 'Remove',
+    'update' => 'Update',
+    'your_basket' => 'Your basket',
+    'order_summary' => 'Order summary',
+    'no_slots' => 'No pickup slots are available right now.',
 ];

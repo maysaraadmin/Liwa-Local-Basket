@@ -46,3 +46,22 @@ the criteria below. Every row is therefore a **gap** to close in the first sprin
 | ID | Covers threat | Scenario | Expected | Status |
 |---|---|---|---|---|
 | TN.S1.1 | S1.1 | Request an inactive product's producer page / filter | Inactive items never returned | ✅ |
+
+## Sprint 2
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.2.1 | AC2.1.1 | feature | Add two products to basket as guest | Basket shows both with quantities | ✅ |
+| TN.2.2 | AC2.1.2 | feature | View basket | Total = Σ(qty × price), server-computed | ✅ |
+| TN.2.3 | AC2.1.3 | feature | Set quantity 0 / submit empty basket | Blocked | ✅ |
+| TN.2.4 | AC2.2.1 | feature | Submit checkout without consent | Blocked with consent message | ✅ |
+| TN.2.5 | AC2.2.2 | feature | Phone `12345`, then `0501234567`, then `+971501234567` | `12345` rejected; others normalized to `+9715…` | ✅ |
+| TN.2.6 | AC2.3.1 | feature | Valid checkout | Order `pending` with reference, server total, locale, source; notification queued | ✅ |
+| TN.2.7 | AC2.3.2 | feature | Double submit | Exactly one order | ✅ |
+| TN.2.8 | AC2.3.3 | feature | Open `/orders/{reference}` | Reference + summary shown | ✅ |
+
+### Security tests
+| ID | Covers threat | Scenario | Expected | Status |
+|---|---|---|---|---|
+| TN.S2.1 | S2.1 | Post a tampered total/price | Server total from DB prices, not client | ✅ |
+| TN.S2.2 | S2.2 | Post with consent=0 | Order not created | ✅ |
+| TN.S2.3 | S2.3 | Guess another reference / list orders | No listing; only exact reference resolves | ✅ |
