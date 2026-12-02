@@ -36,7 +36,7 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 | 1 | Public catalog & browsing (FR-01–07) + i18n/RTL | M | 1 | ✅ | Sprint 1 |
 | 2 | Basket & checkout, consent, phone, idempotency (FR-08–18) | L | 1 | ✅ | Sprint 2 |
 | 3 | Pickup slot UI, confirmation, QR entry (FR-14,19–22) | M | 1 | ✅ | Sprint 3 |
-| 4 | Producer notifications end-to-end (FR-23–28) | M | | ⬜ | |
+| 4 | Producer notifications end-to-end (FR-23–28) | M | 1 | ✅ | Sprint 4 |
 | 5 | Reorder campaigns & opt-out (FR-37–42) | M | | ⬜ | |
 | 6 | Privacy/evidence, admin polish, go-live prep (FR-43–47) | L | | ⬜ | |
 
@@ -232,3 +232,37 @@ selectable slots are offered, and the confirmation shows the full pickup details
 redirects to catalog), source-slug fallback in checkout, slot exclusion for closed/full
 slots (already via `isSelectable`), confirmation shows location/address/time. 7 feature
 tests (AC3.1.1–AC3.3.1, S3.1) green; full suite 30/30.
+
+---
+
+## Sprint 4: Producer notifications end-to-end (FR-23–28)
+**Definition of done:** order creation queues a per-producer notification with full order
+content, attempts are logged, failures retry then alert the admin, and the admin can resend.
+
+### F4.1 Async dispatch & logging
+- [x] `NotifyProducer` (ShouldQueue) writes one `notification_logs` row per producer with channel, recipient, status, attempts, error
+- [x] Email content includes reference, items, quantities, pickup slot
+
+**Acceptance criteria**
+- AC4.1.1: Given an order with items from two producers, when `NotifyProducer` runs, then two `notification_logs` rows are written (one per producer) with status `sent`.
+- AC4.1.2: Given an order, when it is placed, then the notification is queued (job pushed), not run inline.
+
+### F4.2 Failure, retry, admin alert
+- [x] On failure the log is `failed` with the error; the job retries up to 3 times with backoff
+- [x] On final failure the admin is alerted (error log + failed log visible in the admin)
+
+**Acceptance criteria**
+- AC4.2.1: Given a failing channel, when the job runs, then the log is `failed` with an error message and the admin is alerted.
+
+### F4.3 Manual resend
+- [x] Admin can re-dispatch the notification from the order record (Filament action)
+
+**Acceptance criteria**
+- AC4.3.1: Given an order, when the admin resends, then a new notification is queued and logged.
+
+### Progress notes
+(2026-12-02) Hardened `NotifyProducer`: one log per producer (updateOrCreate, attempts
+accumulate), throws on failure to trigger 3× retry with backoff, `failed()` logs an error
+alert and marks queued logs failed. Email content includes reference/items/qty/slot.
+Manual resend dispatches a new job. 4 feature tests (AC4.1.1–AC4.3.1) green; full suite
+34/34. FR-15 customer message still deferred (Should).

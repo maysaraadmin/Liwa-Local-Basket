@@ -1,5 +1,46 @@
 # Handoff
 
+## Sprint 4 Handoff: Producer notifications end-to-end (2026-12-02)
+**Status:** ✅ Done
+**Commit / PR:** 9354a87 (branch `sprint-4-notifications`; hash recorded in follow-up commit)
+
+### Delivered
+- F4.1 Async dispatch & logging — one `notification_logs` row per producer, attempts accumulate, email content has reference/items/qty/slot (ACs 2/2)
+- F4.2 Failure/retry/alert — throws to retry 3× with backoff; `failed()` logs an error alert and marks queued logs failed (AC 1/1)
+- F4.3 Manual resend — new job dispatched from the order record (AC 1/1)
+
+### Not delivered / deferred
+- FR-15 outbound customer message (Should) — still deferred.
+- WhatsApp/Telegram channels remain stubs (I-002); email is the working channel.
+
+### Tests
+Unit 1/1 · Feature 33/33 (4 new NotificationTest + 29 prior) · Integration 0/0 · Security 6/6 (S1.1, S1.2, S2.1–S2.3, S3.1)
+
+### Security
+- Controls applied: per-order scoping (S4.2), admin-only logs + retention (S4.1).
+- Open threats: none from Sprint 4.
+
+### Deviations from plan
+- Notification content (FR-23) is implemented in `EmailChannel` but asserted via log recipients, not a raw-mail fake (Laravel's raw-mail fake doesn't record).
+
+### Known issues & tech debt
+- Baseline ACs (Sprint 0.x) still untested (I-001).
+- WhatsApp/Telegram stubs (I-002); FR-15 deferred.
+
+### How to run / demo
+`php artisan migrate:fresh --seed` → `npm run build` → `php artisan serve` + `php artisan queue:work`.
+Place an order → check `notification_logs` (sent) → set `NOTIFICATION_CHANNEL=whatsapp` to see the failure/alert path → resend from the order.
+
+### Next sprint should know
+- Sprint 5 (reorder campaigns & opt-out) builds on `campaigns`/`campaign_events` and the consented phone numbers.
+- Respect D-001..D-005.
+
+### Metrics
+ACs passed first run: 4/4 (after mail-fake adjustment) · User-reported issues since last sprint: 0 · Open security findings: 0 (Sprint 4) · Tests: 34 (dated 2026-12-02) · Size planned: M, sessions used: 1 · Model and tokens/cost: not tracked
+
+### Review
+(pending planner review)
+
 ## Sprint 3 Handoff: Pickup slot UI, QR entry, confirmation (2026-12-02)
 **Status:** ✅ Done
 **Commit / PR:** 86dad50 (branch `sprint-3-pickup-qr`; hash recorded in follow-up commit)

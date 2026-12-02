@@ -84,3 +84,15 @@
 - Can the QR slug redirect off-site? (no — fixed internal redirect)
 - Can a full/closed slot be forced via a crafted `pickup_slot_id`? (re-validated in `PlaceOrder`)
 - Can one order carry two slots? (single `pickup_slot_id` column)
+
+## Sprint 4
+### Threats
+| ID | Threat | Area | Severity | Control | Test | Status |
+|---|---|---|---|---|---|---|
+| S4.1 | PII (recipient phone/email) stored in notification logs | Privacy | Medium | Logs are admin-only; retention per privacy rules; anonymize order clears PII | TN.4.3 | ✅ |
+| S4.2 | Notification content leaks other customers' data | Privacy | Low | Each notification is scoped to one order/producer | TN.4.2 | ✅ |
+
+### Business-logic abuse cases
+- Can a notification include another order's items? (scoped to the order)
+- Can a failed notification be retried forever? (3 tries, then `failed()` alerts admin)
+- Is the recipient attacker-controlled? (producer record, admin-managed)
