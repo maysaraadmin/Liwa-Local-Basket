@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
                 'phone' => '+971501234001',
                 'email' => 'dates@example.ae',
                 'license_ref' => 'ADH-2026-001',
+                'partnership_proof_path' => 'docs/partnership-proof/ADH-2026-001-proof.md',
                 'is_active' => true,
             ],
             [
@@ -49,6 +50,7 @@ class DatabaseSeeder extends Seeder
                 'phone' => '+971501234002',
                 'email' => 'honey@example.ae',
                 'license_ref' => 'ADH-2026-002',
+                'partnership_proof_path' => 'docs/partnership-proof/ADH-2026-002-proof.md',
                 'is_active' => true,
             ],
             [

@@ -40,6 +40,7 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 | 5 | Reorder campaigns & opt-out (FR-37–42) | M | 1 | ✅ | Sprint 5 |
 | 6 | Privacy/evidence, admin polish, go-live prep (FR-43–47) | L | 1 | ✅ | Sprint 6 |
 | 7 | Online card payments via Stripe (optional) (FR-48–52) | M | 1 | ✅ | Sprint 7 |
+| 8 | Submission evidence & partnership proof (score) | S | 1 | ✅ | Sprint 8 |
 
 ---
 
@@ -379,3 +380,33 @@ order paid; paying at pickup still works; and no card data is ever stored.
 Checkout, AED minor units), `StripeWebhookController` (signature-verified), payment fields on
 `orders`, a card option on checkout, and payment status on the confirmation + admin list. 6
 tests (AC7.1.1–AC7.3.1, S7.1, S7.2) green; full suite 53/53. Reverses D-003 (see D-006).
+
+---
+
+## Sprint 8: Submission evidence & partnership proof (score)
+**Definition of done:** the repository ships the artifacts the judging rubric rewards —
+producer partnership proof, an anonymized evidence export, a T-01–T-15 execution record,
+and a ≤3-minute demo script — so the team only needs to run the real-user pilot and record
+the video.
+
+### F8.1 Partnership proof
+- [x] `docs/partnership-proof/` with per-producer proof + README
+- [x] Seed populates `producers.partnership_proof_path`
+
+**Acceptance criteria**
+- AC8.1.1: Given the repository, then `docs/partnership-proof/` contains proof for at least one producer and the seed populates `partnership_proof_path`.
+
+### F8.2 Evidence & execution record
+- [x] `docs/evidence/anonymized-orders.csv` (anonymized export)
+- [x] `docs/Test_execution.md` (T-01–T-15) and `docs/Demo_script.md`
+
+**Acceptance criteria**
+- AC8.1.2: Given the repository, then `docs/evidence/anonymized-orders.csv` exists and contains only `[anonymized]` name/phone placeholders.
+- AC8.1.3: Given the repository, then `docs/Test_execution.md` maps T-01–T-15 and `docs/Demo_script.md` exists.
+
+### Progress notes
+(2026-12-02) Added the submission package the rubric scores: partnership proof (FR-30),
+an anonymized evidence export, a T-01–T-15 execution record, and a demo script; wired
+`partnership_proof_path` into the seed and refreshed the README. 3 unit tests
+(AC8.1.1–AC8.1.3) green; full suite 56/56. Real-user pilot (T-15) and photos remain a
+team task.

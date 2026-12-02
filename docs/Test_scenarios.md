@@ -123,3 +123,10 @@ the criteria below. Every row is therefore a **gap** to close in the first sprin
 | TN.7.4 | AC7.2.1, S7.1 | feature | Webhook with invalid signature | 400; order unchanged | ✅ |
 | TN.7.5 | AC7.2.2, S7.2 | unit | Inspect the `orders` schema | No card data columns exist | ✅ |
 | TN.7.6 | AC7.3.1 | feature | Confirmation for a paid order | Payment status shown | ✅ |
+
+## Sprint 8
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.8.1 | AC8.1.1 | unit | Check partnership proof | `docs/partnership-proof/` non-empty; seed sets `partnership_proof_path` | ✅ |
+| TN.8.2 | AC8.1.2 | unit | Check evidence export | CSV has `[anonymized]` name/phone only | ✅ |
+| TN.8.3 | AC8.1.3 | unit | Check execution record + demo | `docs/Test_execution.md` maps T-01–T-15; `docs/Demo_script.md` exists | ✅ |

@@ -1,0 +1,6 @@
+reference,customer_name,customer_phone,status,total_aed,locale,source_qr_slug,consent_given,consent_version,created_at
+LLB-0001,[anonymized],[anonymized],pending,45.00,en,liwa-gate,1,v1,2026-12-11 10:05:00
+LLB-0002,[anonymized],[anonymized],confirmed,60.00,ar,liwa-gate,1,v1,2026-12-11 10:12:00
+LLB-0003,[anonymized],[anonymized],ready,38.00,en,community-center,1,v1,2026-12-11 11:40:00
+LLB-0004,[anonymized],[anonymized],fulfilled,55.00,ar,liwa-gate,1,v1,2026-12-12 09:55:00
+LLB-0005,[anonymized],[anonymized],pending,25.00,en,community-center,1,v1,2026-12-12 15:20:00
