@@ -97,3 +97,19 @@ the criteria below. Every row is therefore a **gap** to close in the first sprin
 | TN.5.3 | AC5.1.3, S5.2 | feature | Generate campaign message | Contains `/reorder/{slug}` link | ✅ |
 | TN.5.4 | AC5.2.1, S5.1 | feature | Opt out, then send | Opt-out excluded from sends | ✅ |
 | TN.5.5 | AC5.2.2 | feature | `SendCampaign` | `sent` event per non-opt-out recipient | ✅ |
+
+## Sprint 6
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.6.1 | AC6.1.1 | feature | Anonymize an order | name/phone = `[anonymized]`; `anonymized_at` set | ✅ |
+| TN.6.2 | AC6.1.2 | feature | Export an anonymized order | `customer_name`/`customer_phone` columns = `[anonymized]` | ✅ |
+| TN.6.3 | AC6.1.3 | feature | Place an order | `consent_given` true, `consent_version` `v1`, `consent_at` set | ✅ |
+| TN.6.4 | AC6.2.1 | feature | GET `/admin` as admin | Dashboard shows the five counts | ✅ |
+| TN.6.5 | AC6.3.1 | unit | Check go-live docs | `docs/Go_live_checklist.md` + `docs/Operations.md` exist | ✅ |
+| TN.6.6 | AC6.3.2 | unit | Check changelog | `CHANGELOG.md` contains `v1.0.0` | ✅ |
+
+### Security tests
+| ID | Covers threat | Scenario | Expected | Status |
+|---|---|---|---|---|
+| TN.S6.1 | S6.1 | Export an anonymized order | No real names/phones in the export columns | ✅ |
+| TN.S6.2 | S6.2 | Inspect the `orders` schema | No card data columns exist | ✅ |

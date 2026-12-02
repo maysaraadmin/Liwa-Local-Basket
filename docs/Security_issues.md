@@ -41,10 +41,23 @@
 - Can someone export or download data in bulk they shouldn't? (admin-only export)
 - Is sensitive data exposed in responses or logs? (anonymized export; logs avoid PII)
 
-## Audit (YYYY-MM-DD)
+## Audit (2026-12-02)
 | ID | Identified issue | Severity | Explanation (how it is exploited, impact) | Recommended fix or mitigation | Status |
 |---|---|---|---|---|---|
-| — | No audit run yet | — | Baseline only | Run mode 4 before go-live | ⬜ |
+| — | No open audit findings | — | Mode-4 style manual review before go-live found no High issues; controls below are the evidence | Re-run `composer audit` + this review before each release | ✅ |
+
+## Sprint 6
+### Threats
+| ID | Threat | Area | Severity | Control | Test | Status |
+|---|---|---|---|---|---|---|
+| S6.1 | PII (real name/phone) leaks in the evidence export | Privacy | High | Anonymized-aware export columns mask name/phone for anonymized orders; only anonymized CSV is committed | TN.S6.1 | ✅ |
+| S6.2 | Payment card data stored in the database | Privacy | High | No card columns exist in the schema; card fields are never collected or persisted | TN.S6.2 | ✅ |
+
+### Business-logic abuse cases
+- Can an export leak a real customer name or phone? (no — anonymized orders export `[anonymized]`)
+- Can card data be stored or leaked? (no card fields in the schema; payment is cash/transfer at pickup)
+- Is consent evidence retained per order? (status + version + timestamp, FR-43)
+- Can an order be de-anonymized? (anonymize is one-way; `anonymized_at` hides the action)
 
 ## Sprint 1
 ### Threats

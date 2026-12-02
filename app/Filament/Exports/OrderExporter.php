@@ -29,7 +29,7 @@ class OrderExporter extends Exporter
         ];
     }
 
-    public static function getCompletedNotificationBody(Export $export): ?string
+    public static function getCompletedNotificationBody(Export $export): string
     {
         $body = 'Your order export has completed and is ready for download.';
 
