@@ -47,4 +47,6 @@ return [
     'your_basket' => 'Your basket',
     'order_summary' => 'Order summary',
     'no_slots' => 'No pickup slots are available right now.',
+    'order_now' => 'Order now',
+    'you_opted_out' => 'You have opted out of future messages.',
 ];

@@ -96,3 +96,15 @@
 - Can a notification include another order's items? (scoped to the order)
 - Can a failed notification be retried forever? (3 tries, then `failed()` alerts admin)
 - Is the recipient attacker-controlled? (producer record, admin-managed)
+
+## Sprint 5
+### Threats
+| ID | Threat | Area | Severity | Control | Test | Status |
+|---|---|---|---|---|---|---|
+| S5.1 | Opt-out without phone verification (opting out another number) | Privacy | Low | Opt-out is by phone hash; no data returned; rate-limited | TN.5.4 | ✅ |
+| S5.2 | Campaign link enumeration / message injection | Outreach | Low | Slugs are opaque; message template is admin-only; `{link}` fixed | TN.5.3 | ✅ |
+
+### Business-logic abuse cases
+- Can a user opt out someone else's number? (possible but low impact — only suppresses messages)
+- Can a user inject into the message? (template is admin-only; `{link}` is server-built)
+- Can a campaign send to an opted-out number? (no — opt-outs filtered)

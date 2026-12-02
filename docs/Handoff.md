@@ -1,5 +1,44 @@
 # Handoff
 
+## Sprint 5 Handoff: Reorder campaigns & opt-out (2026-12-02)
+**Status:** ✅ Done
+**Commit / PR:** recorded in follow-up commit (branch `sprint-5-reorder`)
+
+### Delivered
+- F5.1 Reorder landing & tracking — `/reorder/{slug}` curated page records `click`; repeat order records `order` event; trackable link uses slug (ACs 3/3)
+- F5.2 Opt-out & send — `opt_outs` suppression list, `SendCampaign` logs `sent` per non-opt-out recipient (ACs 2/2)
+
+### Not delivered / deferred
+- FR-42 recurring farm box page (Could) — deferred.
+
+### Tests
+Unit 1/1 · Feature 38/38 (5 new ReorderTest + 33 prior) · Integration 0/0 · Security 6/6 (S1.1, S1.2, S2.1–S2.3, S3.1)
+
+### Security
+- Controls applied: phone-hash opt-outs (S5.1), admin-only template + fixed `{link}` (S5.2).
+- Open threats: none from Sprint 5.
+
+### Deviations from plan
+- `SendCampaign` logs `sent` events and updates `sent_at`; actual external delivery reuses the notification channels (stub for WhatsApp/Telegram).
+
+### Known issues & tech debt
+- Baseline ACs (Sprint 0.x) still untested (I-001).
+- WhatsApp/Telegram stubs (I-002); FR-15 deferred; FR-42 deferred.
+
+### How to run / demo
+`php artisan migrate:fresh --seed` → `npm run build` → `php artisan serve`.
+Open `/reorder/post-festival-reorder` → add to basket → checkout (order event) → opt-out form.
+
+### Next sprint should know
+- Sprint 6 (privacy/evidence, admin polish, go-live prep) covers FR-43–47, anonymized export tests, and the go-live checklist.
+- Respect D-001..D-005.
+
+### Metrics
+ACs passed first run: 5/5 · User-reported issues since last sprint: 0 · Open security findings: 0 (Sprint 5) · Tests: 39 (dated 2026-12-02) · Size planned: M, sessions used: 1 · Model and tokens/cost: not tracked
+
+### Review
+(pending planner review)
+
 ## Sprint 4 Handoff: Producer notifications end-to-end (2026-12-02)
 **Status:** ✅ Done
 **Commit / PR:** 9354a87 (branch `sprint-4-notifications`; hash recorded in follow-up commit)

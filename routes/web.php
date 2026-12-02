@@ -5,12 +5,18 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderConfirmationController;
 use App\Http\Controllers\QrRedirectController;
+use App\Http\Controllers\ReorderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'home'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog');
 Route::get('/catalog/{producer}', [CatalogController::class, 'producer'])->name('catalog.producer');
 Route::get('/qr/{slug}', [QrRedirectController::class, 'show'])->name('qr');
+
+Route::get('/reorder/{slug}', [ReorderController::class, 'show'])->name('reorder');
+Route::post('/reorder/{slug}/opt-out', [ReorderController::class, 'optOut'])
+    ->middleware('throttle:5,1')
+    ->name('reorder.opt-out');
 
 Route::get('/basket', [BasketController::class, 'index'])->name('basket');
 Route::post('/basket', [BasketController::class, 'add'])->name('basket.add');

@@ -88,3 +88,12 @@ the criteria below. Every row is therefore a **gap** to close in the first sprin
 | TN.4.2 | AC4.1.2, S4.2 | feature | Place an order | Notification job queued (not inline); scoped to the order | ✅ |
 | TN.4.3 | AC4.2.1, S4.1 | feature | Failing channel, run job | Log `failed` with error; admin alerted | ✅ |
 | TN.4.4 | AC4.3.1 | feature | Admin resends | New notification queued and logged | ✅ |
+
+## Sprint 5
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.5.1 | AC5.1.1 | feature | GET `/reorder/{slug}` | Curated landing shown; `click` event recorded | ✅ |
+| TN.5.2 | AC5.1.2 | feature | Reorder from the page | `order` event links order to campaign | ✅ |
+| TN.5.3 | AC5.1.3, S5.2 | feature | Generate campaign message | Contains `/reorder/{slug}` link | ✅ |
+| TN.5.4 | AC5.2.1, S5.1 | feature | Opt out, then send | Opt-out excluded from sends | ✅ |
+| TN.5.5 | AC5.2.2 | feature | `SendCampaign` | `sent` event per non-opt-out recipient | ✅ |
