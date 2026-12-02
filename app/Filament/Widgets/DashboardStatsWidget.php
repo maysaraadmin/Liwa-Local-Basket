@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\NotificationLog;
 use App\Models\Order;
 use App\Models\Producer;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
@@ -16,6 +17,7 @@ class DashboardStatsWidget extends BaseWidget
             Stat::make('Pending orders', Order::where('status', Order::STATUS_PENDING)->count()),
             Stat::make('Total AED value', 'AED '.number_format((float) Order::sum('total_aed'), 2)),
             Stat::make('Active producers', Producer::where('is_active', true)->count()),
+            Stat::make('Failed notifications', NotificationLog::where('status', NotificationLog::STATUS_FAILED)->count()),
         ];
     }
 }

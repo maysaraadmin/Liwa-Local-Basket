@@ -38,7 +38,7 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 | 3 | Pickup slot UI, confirmation, QR entry (FR-14,19–22) | M | 1 | ✅ | Sprint 3 |
 | 4 | Producer notifications end-to-end (FR-23–28) | M | 1 | ✅ | Sprint 4 |
 | 5 | Reorder campaigns & opt-out (FR-37–42) | M | 1 | ✅ | Sprint 5 |
-| 6 | Privacy/evidence, admin polish, go-live prep (FR-43–47) | L | | ⬜ | |
+| 6 | Privacy/evidence, admin polish, go-live prep (FR-43–47) | L | 1 | ✅ | Sprint 6 |
 
 ---
 
@@ -298,3 +298,46 @@ opt-outs, logs `sent` events, sets sent_at), `ReorderController` (landing record
 `click`, opt-out stores phone hash), `PlaceOrder` records an `order` event when a campaign
 is in session. 5 feature tests (AC5.1.1–AC5.2.2) green; full suite 39/39. FR-42 farm box
 page (Could) deferred.
+
+---
+
+## Sprint 6: Privacy/evidence, admin polish, go-live prep (FR-43–47)
+**Definition of done:** every order carries a consent status, timestamp and wording version;
+an admin can anonymize an order and export only anonymized evidence; no payment card data is
+stored; the dashboard shows the operational counts; and the repository ships a go-live
+checklist, an operations runbook and a v1.0.0 changelog.
+
+### F6.1 Privacy & evidence
+- [x] Consent status, timestamp and wording version stored per order (FR-43)
+- [x] Admin action to anonymize an order (name/phone → placeholders, `anonymized_at`) (FR-44)
+- [x] Anonymized-aware CSV export — the only order data committed to the repo (FR-45)
+- [x] No payment card data stored anywhere in the schema (FR-46)
+- [x] Short privacy note on the checkout form (purpose + retention) (FR-47)
+
+**Acceptance criteria**
+- AC6.1.1: Given an order, when the admin anonymizes it, then name and phone are `[anonymized]` and `anonymized_at` is set.
+- AC6.1.2: Given an anonymized order, when it is exported, then the `customer_name` and `customer_phone` columns show `[anonymized]` and no real PII.
+- AC6.1.3: Given a placed order, then `consent_given` is true, `consent_version` is `v1`, and `consent_at` is set.
+
+### F6.2 Admin polish
+- [x] Dashboard counts: orders today, pending, total AED, active producers, failed notifications (FR-35, NFR-16)
+
+**Acceptance criteria**
+- AC6.2.1: Given an authenticated admin, when opening `/admin`, then the dashboard shows orders today, pending orders, total AED value, active producers and failed notifications.
+
+### F6.3 Go-live preparation
+- [x] `docs/Go_live_checklist.md` — pre-flight, pilot window, rollback
+- [x] `docs/Operations.md` — backup/restore, monitoring, incident runbook
+- [x] `CHANGELOG.md` — v1.0.0 release notes
+
+**Acceptance criteria**
+- AC6.3.1: Given the repository, then `docs/Go_live_checklist.md` and `docs/Operations.md` exist and document the go-live steps and operations runbook.
+- AC6.3.2: Given the release, then `CHANGELOG.md` documents the `v1.0.0` release.
+
+### Progress notes
+(2026-12-02) Sprint 6 is the privacy/evidence and go-live gate. Consent versioning (FR-43),
+anonymize (FR-44) and the anonymized-aware exporter (FR-45) already existed from Sprint 0;
+this sprint adds the automated evidence tests (T-12), a failed-notifications dashboard stat
+(FR-35/NFR-16), a schema guard proving no card data (FR-46), and the go-live/operations docs
+plus the v1.0.0 changelog. 8 feature/unit tests (AC6.1.1–AC6.3.2, S6.1, S6.2) green; full
+suite 47/47.
