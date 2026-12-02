@@ -1,0 +1,31 @@
+# Test Scenarios: Liwa Local Basket
+
+Status: the only automated tests present at baseline are the Laravel default
+`tests/Feature/ExampleTest.php` and `tests/Unit/ExampleTest.php`; they cover none of
+the criteria below. Every row is therefore a **gap** to close in the first sprints.
+
+## Sprint 0
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.0.1 | AC0.1.1 | integration | Run `php artisan migrate --seed` on a fresh DB | All tables created; demo rows present | ⬜ |
+| TN.0.2 | AC0.1.2 | integration | Query active products | 8 products across 4 categories | ⬜ |
+| TN.0.3 | AC0.1.3 | unit | Read a product `price_aed` | Cast to 2-decimal string | ⬜ |
+| TN.0.4 | AC0.2.1 | feature | Authenticated GET `/admin` | 200; dashboard + resources render | ⬜ |
+| TN.0.5 | AC0.2.2 | feature | Unauthenticated GET `/admin` | Redirect to `/admin/login` | ⬜ |
+| TN.0.6 | AC0.3.1 | feature | Admin changes order status | `audit_logs` row created | ⬜ |
+| TN.0.7 | AC0.3.2 | feature | Admin anonymizes order | name/phone = `[anonymized]`; `anonymized_at` set | ⬜ |
+| TN.0.8 | AC0.4.1 | feature | Run `NotifyProducer` for an order | One `notification_logs` row per producer | ⬜ |
+| TN.0.9 | AC0.4.2 | feature | Set locale `ar` and render | Strings from `lang/ar/messages.php` | ⬜ |
+
+### Security tests
+| ID | Covers threat | Scenario | Expected | Status |
+|---|---|---|---|---|
+| TN.S0.1 | S0.1 | Repeated failed admin logins | Lockout / rate limit after threshold | ⬜ |
+| TN.S0.2 | S0.2 | Submit over-mass-assignment payload to a resource | Only fillable fields persisted | ⬜ |
+| TN.S0.3 | S0.3 | Export orders after anonymization | No real names/phones in CSV | ⬜ |
+
+### UI checks
+- Loading, empty, error and success states render on every new screen
+- Mobile (375px, by device emulation) and desktop (1280px+)
+- Dark theme, if supported
+- Right-to-left layout and complete translations, if Arabic is supported

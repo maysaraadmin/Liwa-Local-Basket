@@ -1,0 +1,47 @@
+# Security: Liwa Local Basket
+
+## Global controls (every sprint)
+- Secrets only in environment variables; never in the client bundle, logs or git
+- Server-side validation of every input; output escaping (Blade)
+- Authorization on every resource access (admin role; order by reference)
+- Rate limits and lockout on admin login and order submission (NFR-05/06)
+- Sessions: secure cookies, CSRF protection on all forms
+- Security headers (CSP, HSTS, frame-ancestors), HTTPS only
+- File uploads: type checked by content, size limit, stored outside the web root
+- Audit log of logins, status changes, exports and deletions (`audit_logs`)
+- Backups: automated, verified by restoring, stored off the server
+- Dependency audit before every handoff (`composer audit`)
+- Supply chain: dependencies locked by `composer.lock`; secret scanning in CI
+- AI/LLM features: none in the MVP
+
+## Privacy and compliance
+- Personal data inventory: name, phone, order items, pickup slot, consent (per order);
+  producer contact data; campaign phone hashes. No payment card data (FR-46).
+- Retention: order data kept for the pilot + evidence window; anonymized on request
+  (FR-44); campaign phone hashes retained until opt-out.
+- User rights: opt-out from campaigns (FR-41); anonymize order (FR-44).
+- Consent: explicit checkbox per order with version + timestamp (FR-43); marketing
+  opt-in only; every outreach includes opt-out (FR-41).
+- Laws that apply: UAE personal data protection practice (consent-based, minimized).
+
+## Sprint 0
+### Threats
+| ID | Threat | Area | Severity | Control | Test | Status |
+|---|---|---|---|---|---|---|
+| S0.1 | Admin login brute force | Auth | High | Filament login throttling + strong password | TN.S0.1 | ⬜ |
+| S0.2 | Mass assignment on resources | Input | High | Model `$fillable` + Filament field allowlist | TN.S0.2 | ⬜ |
+| S0.3 | PII leak in evidence export | Export | High | Anonymized export (FR-44/45) | TN.S0.3 | ⬜ |
+
+### Business-logic abuse cases
+- Can a user change a price, total, quantity or discount from the client? (no client order flow yet; server recompute planned Sprint 2)
+- Can a user see or edit someone else's resource by changing an ID (IDOR)? (order confirmation is reference-gated, Sprint 3)
+- Can an action be replayed or raced (double submit)? (idempotency planned Sprint 2, FR-16)
+- Can one role do what only another may? (only admin role exists in MVP)
+- Can someone upload a file that runs, or one that's too large? (Filament file upload rules)
+- Can someone export or download data in bulk they shouldn't? (admin-only export)
+- Is sensitive data exposed in responses or logs? (anonymized export; logs avoid PII)
+
+## Audit (YYYY-MM-DD)
+| ID | Identified issue | Severity | Explanation (how it is exploited, impact) | Recommended fix or mitigation | Status |
+|---|---|---|---|---|---|
+| — | No audit run yet | — | Baseline only | Run mode 4 before go-live | ⬜ |
