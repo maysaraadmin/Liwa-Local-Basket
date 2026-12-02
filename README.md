@@ -1,86 +1,384 @@
 # Liwa Local Basket
 
-Pre-order and festival-pickup platform for licensed Al Dhafra producers, with a
-post-festival reorder channel. Built as a self-hostable Laravel monolith
-(Blade + Tailwind + SQLite + Filament) per `docs/SRS.md`.
+Pre-order and festival-pickup platform for licensed Al Dhafra producers, with a post-festival reorder channel. Built as a self-hostable Laravel monolith (Blade + Tailwind + SQLite/PostgreSQL + Filament) per `docs/SRS.md`.
+
+---
+
+## Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        Liwa Local Basket                        │
+├─────────────────────────────────────────────────────────────────┤
+│  Public (Guest)                                                 │
+│  ├── /                    → Landing page                        │
+│  ├── /catalog             → Product catalog (EN/AR, RTL)        │
+│  ├── /basket              → Session-based basket                │
+│  ├── /checkout            → Guest checkout (consent, phone, slot)│
+│  ├── /orders/{ref}        → Reference-gated confirmation        │
+│  ├── /qr/{slug}           → QR entry → catalog (source tracked) │
+│  └── /reorder/{slug}      → Reorder campaign landing            │
+├─────────────────────────────────────────────────────────────────┤
+│  Admin (Filament)                                               │
+│  ├── /admin               → Dashboard (stats, counts)           │
+│  ├── Resources: Producers, Products, Slots, Orders, Campaigns  │
+│  ├── Actions: Status + audit, Resend, Anonymize, Export        │
+│  └── Partnership proof upload                                  │
+├─────────────────────────────────────────────────────────────────┤
+│  Core Services                                                  │
+│  ├── OrderCalculator          → Server-side totals (no trust)  │
+│  ├── PlaceOrder               → Transactional order placement  │
+│  ├── AnonymizeOrder           → GDPR-style anonymization       │
+│  ├── NotifyProducer (Job)     → Queued per-producer notifications│
+│  ├── SendCampaign             → Reorder campaign dispatch      │
+│  └── StripeGateway            → Hosted Checkout (no card data) │
+├─────────────────────────────────────────────────────────────────┤
+│  Infrastructure                                                 │
+│  ├── SQLite (dev) / PostgreSQL (prod)                          │
+│  ├── Redis: Sessions, Cache, Queue (recommended)               │
+│  ├── Vite + Tailwind v4 + imagetools (AVIF/WebP/JPG)          │
+│  ├── Laravel Pennant (feature flags)                           │
+│  └── Structured JSON logging                                   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
 
 ## Stack
 
-- PHP 8.3+, Laravel 13, SQLite (PostgreSQL-ready schema)
-- Filament 3 admin panel at `/admin`
-- Tailwind CSS v4 via Vite
-- English + Arabic (RTL) i18n foundation
+| Layer | Technology |
+|-------|------------|
+| **Backend** | PHP 8.3+, Laravel 13 |
+| **Admin** | Filament 3 |
+| **Frontend** | Blade, Tailwind CSS v4, Vite |
+| **Database** | SQLite (dev), PostgreSQL-ready |
+| **Queue/Cache** | Database (default), Redis (recommended) |
+| **Payments** | Stripe Hosted Checkout (optional) |
+| **Testing** | PHPUnit 12, 56 tests |
+| **Static Analysis** | PHPStan / Larastan (level 5) |
+| **Code Style** | Laravel Pint |
 
-## Setup
+---
+
+## Quick Start
 
 ```sh
+# 1. Install dependencies
 composer install
+npm ci
+
+# 2. Environment
 copy .env.example .env          # Windows; use cp on macOS/Linux
 php artisan key:generate
-php artisan filament:assets     # publish Filament admin CSS/JS
+
+# 3. Database
 php artisan migrate --seed
-npm install
+
+# 4. Build assets
 npm run build
-php artisan serve
+
+# 5. Run
+php artisan serve               # http://127.0.0.1:8000
+php artisan queue:work          # Notifications (separate terminal)
 ```
 
-- Public site: `http://127.0.0.1:8000`
-- Admin: `http://127.0.0.1:8000/admin`
-  - Email: `admin@liwalocalbasket.ae`
-  - Password: `password`
+**Default Admin:**
+- URL: `http://127.0.0.1:8000/admin`
+- Email: `admin@liwalocalbasket.ae`
+- Password: `password` (or `ADMIN_PASSWORD` env var)
 
-## What is implemented
+---
 
-- Full data model (SRS §6.1): producers, categories, products, pickup
-  locations/slots, orders, order items, notification logs, campaigns, campaign
-  events, audit logs.
-- Public bilingual catalog (EN/AR, RTL) with producer/category filters, basket,
-  and guest checkout with consent, UAE phone normalization, server-side totals,
-  and one-time idempotency token.
-- Pickup slot selection (closed/full excluded), QR entry point, and reference-gated
-  confirmation with full pickup details.
-- Filament admin: producers, products, slots, orders, campaigns, notification logs;
-  dashboard counts (orders today, pending, total AED, active producers, failed
-  notifications); order actions (status + audit, resend notification, anonymize,
-  anonymized-aware CSV export); producer **partnership proof** upload.
-- Pluggable notification channels (email / WhatsApp / Telegram) selected by
-  `NOTIFICATION_CHANNEL`; queued `NotifyProducer` job with retry/backoff.
-- Post-festival reorder campaigns with trackable links, click/order events, and
-  phone-hash opt-out.
-- Optional online card payment via **Stripe hosted Checkout** (no card data stored;
-  signature-verified webhook). Card is optional — cash/transfer at pickup is default.
-- Demo seed data: 3 fictional producers (with partnership proof), 8 products across
-  4 categories, 2 pickup locations, 6 slots (2 closed), 1 reorder campaign.
+## Development Workflow
 
-## Submission evidence
+### Make Commands
+```sh
+make install       # Install all dependencies
+make setup         # Full project setup (install + env + migrate + seed + build)
+make dev           # Start Laravel + Vite concurrently
+make serve         # Start Laravel server only
+make queue         # Start queue worker
+make test          # Run all tests
+make lint          # Run Pint + PHPStan
+make security      # Composer + npm audit
+make build         # Production build
+make clean         # Clear all caches and artifacts
+```
 
-- Partnership proof: `docs/partnership-proof/`
-- Anonymized evidence export: `docs/evidence/anonymized-orders.csv`
-- Test execution record (T-01–T-15): `docs/Test_execution.md`
-- Demo script (≤3 min): `docs/Demo_script.md`
+### Testing
+```sh
+php artisan test                    # All tests (56)
+php artisan test --testsuite=Unit   # Unit tests
+php artisan test --testsuite=Feature # Feature tests
+```
+
+### Code Quality
+```sh
+./vendor/bin/pint           # Fix style
+./vendor/bin/pint --test    # Check style
+./vendor/bin/phpstan analyse --memory-limit=256M  # Static analysis
+```
+
+---
 
 ## Configuration
 
-Copy the notification keys from `.env.example`:
+### Required (Production)
+
+| Variable | Description |
+|----------|-------------|
+| `APP_KEY` | Run `php artisan key:generate` |
+| `ADMIN_PASSWORD` | **Required in production** - no default |
+| `APP_ENV=production` | Enables secure cookies, HSTS |
+| `APP_URL` | Canonical URL for emails, webhooks |
+
+### Database
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=liwa_local_basket
+DB_USERNAME=postgres
+DB_PASSWORD=secret
+```
+
+### Redis (Recommended)
+```env
+SESSION_DRIVER=redis
+CACHE_STORE=redis
+QUEUE_CONNECTION=redis
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+```
+
+### Notifications
+```env
+NOTIFICATION_CHANNEL=email          # email | whatsapp | telegram
+WHATSAPP_ENDPOINT=https://...
+WHATSAPP_TOKEN=...
+TELEGRAM_BOT_TOKEN=...
+```
+
+### Stripe (Optional)
+```env
+STRIPE_KEY=pk_test_...
+STRIPE_SECRET=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...     # From Stripe Dashboard → Webhooks
+```
+
+### Feature Flags (Laravel Pennant)
+```env
+# Flags are defined in PennantServiceProvider:
+# stripe_payments, reorder_campaigns, customer_notifications,
+# producer_portal, inventory_tracking, discount_codes
+```
+
+---
+
+## Security Features
+
+| Feature | Implementation |
+|---------|----------------|
+| **CSP / HSTS** | `SecurityHeaders` middleware |
+| **Secure Cookies** | Auto-enabled in production |
+| **CSRF** | All forms protected |
+| **Server-side Totals** | `OrderCalculator` - client cannot tamper |
+| **Stripe Hosted Checkout** | Zero card data on server |
+| **Webhook Verification** | `Stripe-Signature` verified |
+| **Consent Versioning** | Per-order `consent_given`, `consent_version`, `consent_at` |
+| **Anonymization** | `AnonymizeOrder` action + anonymized-aware export |
+| **Opt-out** | Phone-hash based, per campaign |
+| **Audit Logs** | All status changes, exports, deletions |
+| **Rate Limiting** | `throttle:5,1` on checkout, opt-out |
+| **IDOR Protection** | Reference-gated order confirmation |
+| **Mass Assignment** | `$fillable` on all models |
+
+---
+
+## API Endpoints (Web Routes)
+
+| Method | URI | Controller | Description |
+|--------|-----|------------|-------------|
+| GET | `/` | `CatalogController@home` | Landing page |
+| GET | `/catalog` | `CatalogController@index` | Product catalog |
+| GET | `/catalog/{producer}` | `CatalogController@producer` | Producer catalog |
+| GET | `/qr/{slug}` | `QrRedirectController@show` | QR entry → catalog |
+| GET | `/reorder/{slug}` | `ReorderController@show` | Reorder landing |
+| POST | `/reorder/{slug}/opt-out` | `ReorderController@optOut` | Opt-out (rate limited) |
+| GET | `/basket` | `BasketController@index` | View basket |
+| POST | `/basket` | `BasketController@add` | Add to basket |
+| PATCH | `/basket/{product}` | `BasketController@update` | Update quantity |
+| DELETE | `/basket/{product}` | `BasketController@destroy` | Remove item |
+| GET | `/checkout` | `CheckoutController@create` | Checkout form |
+| POST | `/checkout` | `CheckoutController@store` | Place order (rate limited) |
+| GET | `/orders/{reference}` | `OrderConfirmationController@show` | Confirmation |
+| POST | `/stripe/webhook` | `StripeWebhookController` | Stripe webhook |
+| GET | `/checkout/payment/success` | - | Stripe success redirect |
+| GET | `/checkout/payment/cancel` | - | Stripe cancel redirect |
+| GET | `/locale/{code}` | - | Switch locale (en/ar) |
+| GET | `/up` | - | Health check (Laravel default) |
+
+---
+
+## Admin Panel (Filament)
+
+**Resources:**
+- Producers, Categories, Products, Pickup Locations, Pickup Slots
+- Orders (with Items relation manager)
+- Campaigns, Notification Logs, Audit Logs, Opt-outs
+
+**Order Actions:**
+- **Update Status** → Validated transitions + audit log
+- **Resend Notification** → Re-queues `NotifyProducer`
+- **Anonymize** → GDPR-compliant, one-way
+- **Export CSV** → Anonymized-aware (only `[anonymized]` for anonymized orders)
+
+**Dashboard Stats:**
+- Orders today, Pending orders, Total AED, Active producers, Failed notifications
+
+---
+
+## Feature Flags (Laravel Pennant)
+
+| Flag | Default | Purpose |
+|------|---------|---------|
+| `stripe_payments` | `STRIPE_SECRET` set | Enable card payments |
+| `reorder_campaigns` | `true` | Reorder landing + campaigns |
+| `customer_notifications` | `false` | Email/SMS to customers |
+| `producer_portal` | `false` | Producer self-service |
+| `inventory_tracking` | `false` | Stock decrement on order |
+| `discount_codes` | `false` | Coupon/promo system |
+
+Check in code: `Feature::active('stripe_payments')` or Blade: `@feature('stripe_payments')`.
+
+---
+
+## Testing
+
+```sh
+# Run all tests
+php artisan test
+
+# With coverage (requires Xdebug)
+php artisan test --coverage
+
+# Specific test
+php artisan test --filter=test_a_c2_3_1_order_created
+```
+
+**Test Suites:**
+- **Unit** (`tests/Unit`) - Isolated unit tests
+- **Feature** (`tests/Feature`) - HTTP, database, integration
+
+**Acceptance Criteria Mapping:** Tests are annotated with `ACx.x.x` (acceptance criteria) and `Sx.x` (security tests) from SRS.
+
+---
+
+## Deployment
+
+### Production Checklist
+- [ ] `APP_ENV=production`
+- [ ] `APP_DEBUG=false`
+- [ ] `ADMIN_PASSWORD` set (strong)
+- [ ] `APP_KEY` set
+- [ ] HTTPS with valid TLS certificate
+- [ ] Redis for sessions/cache/queue
+- [ ] PostgreSQL with backups
+- [ ] `STRIPE_WEBHOOK_SECRET` configured
+- [ ] `LOG_CHANNEL=json` + log aggregation
+- [ ] CSP nonces if inline scripts needed
+- [ ] Run `php artisan config:cache && php artisan route:cache && php artisan view:cache`
+
+### CI/CD (Open Source)
+
+| Platform | Config |
+|----------|--------|
+| **GitLab CI** | `.gitlab-ci.yml` |
+| **Woodpecker CI** | `.woodpecker.yml` |
+| **Renovate** | `renovate.json` (auto dependency updates) |
+| **Local** | `Makefile` |
+
+All use open-source tools - no GitHub Actions or Dependabot.
+
+### Docker (Example)
+```dockerfile
+FROM php:8.3-fpm-alpine
+RUN apk add --no-cache nginx supervisor postgresql-dev \
+    && docker-php-ext-install pdo pdo_pgsql bcmath opcache
+COPY . /var/www/html
+WORKDIR /var/www/html
+RUN composer install --no-dev --optimize-autoloader \
+    && npm ci && npm run build \
+    && php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+---
+
+## Project Structure
 
 ```
-NOTIFICATION_CHANNEL=email
-WHATSAPP_ENDPOINT=
-WHATSAPP_TOKEN=
-TELEGRAM_BOT_TOKEN=
+app/
+├── Actions/              # PlaceOrder, AnonymizeOrder, SendCampaign
+├── Contracts/            # PaymentGateway, NotificationChannel
+├── Filament/             # Admin resources, widgets, exports
+├── Http/
+│   ├── Controllers/      # Web controllers
+│   └── Middleware/       # SecurityHeaders, SetLocale
+├── Jobs/                 # NotifyProducer (queued)
+├── Models/               # Eloquent models + Concerns (state machine)
+├── Notifications/        # OrderConfirmationNotification
+├── Payments/             # StripeGateway
+├── Providers/            # PennantServiceProvider, Filament, App
+└── Services/             # OrderCalculator (shared logic)
+
+database/
+├── migrations/           # Schema + indexes
+└── seeders/              # DatabaseSeeder (demo data)
+
+tests/
+├── Feature/              # 56 tests (AC + Security)
+└── Unit/
+
+docs/
+├── SRS.md                # Software Requirements Spec
+├── Architecture.md       # Technical architecture
+├── Security_issues.md    # Threat models per sprint
+├── Implementation.md     # Sprint-by-sprint implementation log
+├── Operations.md         # Runbook, backup, incident response
+├── Go_live_checklist.md  # Pre-flight checks
+├── Demo_script.md        # ≤3 min demo
+├── Test_execution.md     # T-01–T-15 execution record
+├── evidence/
+│   └── anonymized-orders.csv
+└── partnership-proof/    # Producer agreements
 ```
 
-For online card payments (optional), set:
+---
 
-```
-STRIPE_KEY=
-STRIPE_SECRET=
-STRIPE_WEBHOOK_SECRET=
-```
+## Contributing
 
-## Out of scope (MVP)
+1. Fork & clone
+2. Run `make setup`
+3. Create feature branch: `git checkout -b feat/your-feature`
+4. Make changes, run `make lint && make test`
+5. Commit with conventional commits: `feat:`, `fix:`, `chore:`, `docs:`
+6. Push and open PR
 
-Delivery/cold-chain, producer self-service accounts, native apps, real-time
-inventory/POS, perishable or unlicensed goods. Online payments were originally
-out of scope (D-003) and are now an optional method via Stripe (D-006). See
-SRS §9 and `docs/Decisions.md`.
+**Code Style:** PSR-12 via Laravel Pint. **Static Analysis:** PHPStan level 5.
+
+---
+
+## License
+
+MIT License - see `LICENSE` file.
+
+---
+
+## References
+
+- **SRS:** `docs/SRS.md`
+- **Architecture:** `docs/Architecture.md`
+- **Security:** `docs/Security_issues.md`
+- **Decisions:** `docs/Decisions.md`
+- **Implementation Log:** `docs/Implementation.md`
+- **Operations:** `docs/Operations.md`
