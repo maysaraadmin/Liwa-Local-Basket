@@ -2,7 +2,7 @@
 
 ## Sprint 5 Handoff: Reorder campaigns & opt-out (2026-12-02)
 **Status:** ✅ Done
-**Commit / PR:** recorded in follow-up commit (branch `sprint-5-reorder`)
+**Commit / PR:** 157d18f (branch `sprint-5-reorder`; hash recorded in follow-up commit)
 
 ### Delivered
 - F5.1 Reorder landing & tracking — `/reorder/{slug}` curated page records `click`; repeat order records `order` event; trackable link uses slug (ACs 3/3)
