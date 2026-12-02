@@ -1,5 +1,50 @@
 # Handoff
 
+## Sprint 7 Handoff: Online card payments via Stripe (optional) (2026-12-02)
+**Status:** ✅ Done
+**Commit / PR:** c8e15df (committed on `main`; hash recorded in follow-up commit)
+
+### Delivered
+- F7.1 Stripe hosted checkout — `PaymentGateway` contract + `StripeGateway` (hosted Checkout Session, AED minor units, server-side amount), `payment_method`/`payment_status`/`payment_reference` on `orders`, card option on checkout (ACs 3/3)
+- F7.2 Webhook security — signature-verified `StripeWebhookController` (invalid → 400), no card data stored (ACs 2/2)
+- F7.3 Payment visibility — payment status on the confirmation page + admin order list/filter (AC 1/1)
+
+### Not delivered / deferred
+- Refunds/disputes are manual (no refund flow). FR-15 and FR-42 remain deferred from earlier sprints.
+
+### Tests
+Unit 3/3 · Feature 50/50 (6 new PaymentTest + 44 prior) · Integration 0/0 · Security 10/10 (S1.1, S1.2, S2.1–S2.3, S3.1, S6.1, S6.2, S7.1, S7.2)
+
+### Security
+- Controls applied: webhook signature verification (S7.1); hosted checkout, no card data at rest (S7.2, FR-46 still holds).
+- Open threats: none from Sprint 7.
+
+### Deviations from plan
+- Reverses D-003 (no online payments) — superseded by D-006 (Stripe, optional card method).
+- Uses `stripe/stripe-php` directly (not Cashier) because checkout is guest-based (no user accounts).
+- `composer require` timed out mid-run; recovered with `composer dump-autoload`.
+
+### Known issues & tech debt
+- Baseline ACs (Sprint 0.x) still untested (I-001) — `check_docs.sh tests` exits 1 on these 9 only.
+- WhatsApp/Telegram stubs (I-002); FR-15 deferred; FR-42 deferred; no CI (D-001).
+- Stripe keys are read from env; set `STRIPE_KEY`/`STRIPE_SECRET`/`STRIPE_WEBHOOK_SECRET` to go live.
+
+### How to run / demo
+`php artisan migrate:fresh --seed` → `npm run build` → `php artisan serve`.
+Checkout → choose "Pay online by card" → redirected to Stripe hosted Checkout → pay with test card
+(`4242 4242 4242 4242`) → webhook marks the order `paid`. Use `stripe listen --forward-to localhost:8000/stripe/webhook` locally.
+
+### Next sprint should know
+- Card payment is optional; pickup (cash/transfer) remains the default and is unchanged.
+- To go live: register the webhook endpoint, set the secret, and test refunds manually.
+- Respect D-001..D-006.
+
+### Metrics
+ACs passed first run: 4/6 (2 webhook-test harness fixes) · User-reported issues since last sprint: 0 · Open security findings: 0 (Sprint 7) · Tests: 53 (dated 2026-12-02) · Size planned: M, sessions used: 1 · Model and tokens/cost: not tracked
+
+### Review
+(pending planner review)
+
 ## Sprint 6 Handoff: Privacy/evidence, admin polish, go-live prep (2026-12-02)
 **Status:** ✅ Done
 **Commit / PR:** 8bcbf88 (branch `sprint-6-golive`; hash recorded in follow-up commit) · tagged `v1.0.0`
