@@ -2,7 +2,7 @@
 
 ## Sprint 2 Handoff: Basket & checkout, consent, phone, idempotency (2026-12-02)
 **Status:** ✅ Done
-**Commit / PR:** recorded in follow-up commit (branch `sprint-2-checkout`)
+**Commit / PR:** 65eafe1 (branch `sprint-2-checkout`; hash recorded in follow-up commit)
 
 ### Delivered
 - F2.1 Session basket — add/update/remove, qty ≥ 1, server-side AED total (ACs 3/3)
