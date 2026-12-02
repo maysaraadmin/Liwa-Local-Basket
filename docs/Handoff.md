@@ -2,7 +2,7 @@
 
 ## Sprint 1 Handoff: Public catalog & browsing + i18n/RTL (2026-12-02)
 **Status:** ✅ Done
-**Commit / PR:** recorded in follow-up commit (branch `sprint-1-catalog-i18n`)
+**Commit / PR:** b283ba1 (branch `sprint-1-catalog-i18n`; hash recorded in follow-up commit)
 
 ### Delivered
 - F1.1 Catalog data & query — active-only (product + producer), producer/category filters (ACs 3/3)
