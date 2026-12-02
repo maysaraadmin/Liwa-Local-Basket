@@ -2,7 +2,7 @@
 
 ## Sprint 0 Handoff: baseline (2026-12-02)
 **Status:** ✅ Done (baseline recorded)
-**Commit / PR:** not a git repo (docs not committed)
+**Commit / PR:** b93cbc5 (docs baseline; recorded in follow-up commit)
 
 ### Delivered
 - F0.1 Project scaffold & data model (ACs passing: 0/3, no tests yet)
