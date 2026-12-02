@@ -17,6 +17,7 @@ post-festival reorder channel. Built as a self-hostable Laravel monolith
 composer install
 copy .env.example .env          # Windows; use cp on macOS/Linux
 php artisan key:generate
+php artisan filament:assets     # publish Filament admin CSS/JS
 php artisan migrate --seed
 npm install
 npm run build
