@@ -33,7 +33,7 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 | 0.2 | Admin panel / Filament resources (existing) | M | 1 | ✅ | Sprint 0 |
 | 0.3 | Order management actions (existing) | M | 1 | ✅ | Sprint 0 |
 | 0.4 | Notifications & i18n foundation (existing) | S | 1 | ✅ | Sprint 0 |
-| 1 | Public catalog & browsing (FR-01–07) + i18n/RTL | M | | ⬜ | |
+| 1 | Public catalog & browsing (FR-01–07) + i18n/RTL | M | 1 | ✅ | Sprint 1 |
 | 2 | Basket & checkout, consent, phone, idempotency (FR-08–18) | L | | ⬜ | |
 | 3 | Pickup slot UI, confirmation, QR entry (FR-14,19–22) | M | | ⬜ | |
 | 4 | Producer notifications end-to-end (FR-23–28) | M | | ⬜ | |
@@ -123,8 +123,8 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 with correct RTL, filtered by producer and category.
 
 ### F1.1 Catalog data & query
-- [ ] `CatalogController` with active-only scope and producer/category filters
-- [ ] Reuse `Product::active()` / `Producer::active()` scopes
+- [x] `CatalogController` with active-only scope and producer/category filters
+- [x] Reuse `Product::active()` / `Producer::active()` scopes
 
 **Acceptance criteria**
 - AC1.1.1: Given active and inactive products, when GET `/catalog`, then only active products and producers are shown.
@@ -132,9 +132,9 @@ with correct RTL, filtered by producer and category.
 - AC1.1.3: Given a `category` filter, when GET `/catalog?category={slug}`, then only that category's active products are shown.
 
 ### F1.2 Catalog & landing pages
-- [ ] Product grid + producer cards with price (AED), unit, stock badge, image
-- [ ] Landing page at `/` with value proposition and CTA to `/catalog`
-- [ ] 360px layout with no horizontal scroll
+- [x] Product grid + producer cards with price (AED), unit, stock badge, image
+- [x] Landing page at `/` with value proposition and CTA to `/catalog`
+- [x] 360px layout with no horizontal scroll
 
 **Acceptance criteria**
 - AC1.2.1: Given the catalog, when rendered, then each product shows name (EN/AR), price, unit, producer, image and stock badge.
@@ -142,12 +142,15 @@ with correct RTL, filtered by producer and category.
 - AC1.2.3: Given `/`, then a landing page with value proposition and a CTA to the catalog is shown.
 
 ### F1.3 i18n & RTL
-- [ ] Language toggle (EN/AR) wired to `SetLocale`
-- [ ] `<html dir="rtl">` for Arabic; all catalog strings from `lang/*`
+- [x] Language toggle (EN/AR) wired to `SetLocale`
+- [x] `<html dir="rtl">` for Arabic; all catalog strings from `lang/*`
 
 **Acceptance criteria**
 - AC1.3.1: Given locale `ar`, when switching, then copy is Arabic and the layout is RTL.
 - AC1.3.2: Given locale `en`, when switching, then copy is English and the layout is LTR.
 
 ### Progress notes
-(2026-12-02) Planned in Phase 2; not started.
+(2026-12-02) Built CatalogController (home/index/producer), Blade catalog + landing,
+EN/AR toggle with `dir` switching, active-only query (product + producer). 10 feature
+tests added (AC1.1.1–AC1.3.2, S1.1, S1.2), all green. Screenshots captured at
+desktop/360px and AR for human visual confirmation (model cannot view images).

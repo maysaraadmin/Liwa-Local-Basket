@@ -50,8 +50,8 @@
 ### Threats
 | ID | Threat | Area | Severity | Control | Test | Status |
 |---|---|---|---|---|---|---|
-| S1.1 | Inactive producers/products exposed via direct URL or filter | Catalog | High | Active-only scope on every catalog query | TN.S1.1 | ⬜ |
-| S1.2 | Filter parameter injection / unsafe query building | Input | Medium | Validate `producer`/`category` as int/slug; Eloquent bindings | TN.1.2 | ⬜ |
+| S1.1 | Inactive producers/products exposed via direct URL or filter | Catalog | High | Active-only scope on every catalog query | TN.S1.1 | ✅ |
+| S1.2 | Filter parameter injection / unsafe query building | Input | Medium | Validate `producer`/`category` as int/slug; Eloquent bindings | TN.1.2 | ✅ |
 
 ### Business-logic abuse cases
 - Can a user see inactive/unpublished products by guessing an ID? (active scope prevents it)

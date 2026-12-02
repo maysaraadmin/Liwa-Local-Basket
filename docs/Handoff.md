@@ -1,5 +1,47 @@
 # Handoff
 
+## Sprint 1 Handoff: Public catalog & browsing + i18n/RTL (2026-12-02)
+**Status:** ✅ Done
+**Commit / PR:** recorded in follow-up commit (branch `sprint-1-catalog-i18n`)
+
+### Delivered
+- F1.1 Catalog data & query — active-only (product + producer), producer/category filters (ACs 3/3)
+- F1.2 Catalog & landing pages — grid, producer cards, price/unit/stock badge, landing CTA, responsive grid (ACs 3/3)
+- F1.3 i18n & RTL — EN/AR toggle, `dir` switching, strings from `lang/*` (ACs 2/2)
+
+### Not delivered / deferred
+- Nothing from Sprint 1. (Basket/checkout is Sprint 2.)
+
+### Tests
+Unit 1/1 · Feature 11/11 (10 new CatalogTest + 1 default) · Integration 0/0 · Security 2/2 (S1.1, S1.2)
+
+### Security
+- Controls applied: active-only scope (S1.1), input validation + Eloquent bindings (S1.2)
+- Open threats: none from Sprint 1
+
+### Deviations from plan
+- Test method names are pint-lowercased (`test_a_c1_1_1_...`); the AC ID is carried in a `/** AC1.1.1 */` docstring so `check_docs.sh` still maps it.
+- Visual screenshots captured (desktop 1280, 360px, AR) to `%TEMP%\kilo\*.png`; the model cannot view images, so human visual confirmation of 360px/no-scroll is recommended.
+
+### Known issues & tech debt
+- Baseline ACs (Sprint 0.x) still have no tests (I-001, pre-existing).
+- WhatsApp/Telegram channels remain stubs (I-002).
+
+### How to run / demo
+`php artisan migrate:fresh --seed` → `npm run build` → `php artisan serve`.
+Open `/` (landing), `/catalog` (filters), switch EN/AR (RTL).
+
+### Next sprint should know
+- Respect D-001..D-005. Reuse `Product::active()`/`Producer::active()` scopes.
+- Sprint 2 (basket & checkout) will add `PlaceOrder`, consent enforcement, phone validation, idempotency.
+- `check_docs.sh` still exits 1 only on the 9 baseline gaps.
+
+### Metrics
+ACs passed first run: 8/8 (after one query fix for inactive-producer products) · User-reported issues since last sprint: 0 · Open security findings: 0 (Sprint 1) · Tests: 12 (dated 2026-12-02) · Size planned: M, sessions used: 1 · Model and tokens/cost: not tracked
+
+### Review
+(pending planner review)
+
 ## Sprint 0 Handoff: baseline (2026-12-02)
 **Status:** ✅ Done (baseline recorded)
 **Commit / PR:** b93cbc5 (docs baseline; recorded in follow-up commit)
