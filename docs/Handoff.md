@@ -2,7 +2,7 @@
 
 ## Sprint 4 Handoff: Producer notifications end-to-end (2026-12-02)
 **Status:** ✅ Done
-**Commit / PR:** recorded in follow-up commit (branch `sprint-4-notifications`)
+**Commit / PR:** 9354a87 (branch `sprint-4-notifications`; hash recorded in follow-up commit)
 
 ### Delivered
 - F4.1 Async dispatch & logging — one `notification_logs` row per producer, attempts accumulate, email content has reference/items/qty/slot (ACs 2/2)
