@@ -37,7 +37,18 @@
                         </span>
                     </div>
                     <p class="mt-1 text-sm text-stone-500">{{ $product->unit }}</p>
-                    <p class="mt-auto pt-3 font-semibold">AED {{ number_format((float) $product->price_aed, 2) }}</p>
+                    <div class="mt-auto flex items-center justify-between pt-3">
+                        <span class="font-semibold">AED {{ number_format((float) $product->price_aed, 2) }}</span>
+                        <form method="POST" action="{{ route('basket.add') }}">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" @disabled($product->isSoldOut())
+                                    class="rounded-lg bg-emerald-600 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500">
+                                {{ __('messages.add_to_basket') }}
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </article>
         @endforeach
