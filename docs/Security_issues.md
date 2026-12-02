@@ -45,3 +45,15 @@
 | ID | Identified issue | Severity | Explanation (how it is exploited, impact) | Recommended fix or mitigation | Status |
 |---|---|---|---|---|---|
 | — | No audit run yet | — | Baseline only | Run mode 4 before go-live | ⬜ |
+
+## Sprint 1
+### Threats
+| ID | Threat | Area | Severity | Control | Test | Status |
+|---|---|---|---|---|---|---|
+| S1.1 | Inactive producers/products exposed via direct URL or filter | Catalog | High | Active-only scope on every catalog query | TN.S1.1 | ⬜ |
+| S1.2 | Filter parameter injection / unsafe query building | Input | Medium | Validate `producer`/`category` as int/slug; Eloquent bindings | TN.1.2 | ⬜ |
+
+### Business-logic abuse cases
+- Can a user see inactive/unpublished products by guessing an ID? (active scope prevents it)
+- Can filter input alter the query (SQL injection)? (validated + bound)
+- Is any PII exposed on the public catalog? (no customer data on catalog)

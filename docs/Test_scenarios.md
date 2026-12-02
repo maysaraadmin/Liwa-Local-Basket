@@ -29,3 +29,20 @@ the criteria below. Every row is therefore a **gap** to close in the first sprin
 - Mobile (375px, by device emulation) and desktop (1280px+)
 - Dark theme, if supported
 - Right-to-left layout and complete translations, if Arabic is supported
+
+## Sprint 1
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.1.1 | AC1.1.1 | feature | GET `/catalog` with mixed active/inactive data | Only active products/producers shown | ⬜ |
+| TN.1.2 | AC1.1.2, S1.2 | feature | GET `/catalog?producer={id}` | Only that producer's active products | ⬜ |
+| TN.1.3 | AC1.1.3 | feature | GET `/catalog?category={slug}` | Only that category's active products | ⬜ |
+| TN.1.4 | AC1.2.1 | feature | Render catalog | Each product shows name/price/unit/producer/image/badge | ⬜ |
+| TN.1.5 | AC1.2.2 | feature | GET `/catalog` at 360px | No horizontal scroll; loads < 3s | ⬜ |
+| TN.1.6 | AC1.2.3 | feature | GET `/` | Landing with value prop + catalog CTA | ⬜ |
+| TN.1.7 | AC1.3.1 | feature | Switch to `ar` | Arabic copy; `dir=rtl` | ⬜ |
+| TN.1.8 | AC1.3.2 | feature | Switch to `en` | English copy; LTR | ⬜ |
+
+### Security tests
+| ID | Covers threat | Scenario | Expected | Status |
+|---|---|---|---|---|
+| TN.S1.1 | S1.1 | Request an inactive product's producer page / filter | Inactive items never returned | ⬜ |

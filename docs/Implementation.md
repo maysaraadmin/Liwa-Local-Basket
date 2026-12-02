@@ -115,3 +115,39 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 
 ### Progress notes
 (2026-12-02) Baseline recorded retroactively.
+
+---
+
+## Sprint 1: Public catalog & browsing (FR-01–07) + i18n/RTL
+**Definition of done:** a visitor can browse the active catalog on mobile in EN or AR
+with correct RTL, filtered by producer and category.
+
+### F1.1 Catalog data & query
+- [ ] `CatalogController` with active-only scope and producer/category filters
+- [ ] Reuse `Product::active()` / `Producer::active()` scopes
+
+**Acceptance criteria**
+- AC1.1.1: Given active and inactive products, when GET `/catalog`, then only active products and producers are shown.
+- AC1.1.2: Given a `producer` filter, when GET `/catalog?producer={id}`, then only that producer's active products are shown.
+- AC1.1.3: Given a `category` filter, when GET `/catalog?category={slug}`, then only that category's active products are shown.
+
+### F1.2 Catalog & landing pages
+- [ ] Product grid + producer cards with price (AED), unit, stock badge, image
+- [ ] Landing page at `/` with value proposition and CTA to `/catalog`
+- [ ] 360px layout with no horizontal scroll
+
+**Acceptance criteria**
+- AC1.2.1: Given the catalog, when rendered, then each product shows name (EN/AR), price, unit, producer, image and stock badge.
+- AC1.2.2: Given a 360px viewport, when loading `/catalog`, then there is no horizontal scroll and it loads in under 3s on 3G.
+- AC1.2.3: Given `/`, then a landing page with value proposition and a CTA to the catalog is shown.
+
+### F1.3 i18n & RTL
+- [ ] Language toggle (EN/AR) wired to `SetLocale`
+- [ ] `<html dir="rtl">` for Arabic; all catalog strings from `lang/*`
+
+**Acceptance criteria**
+- AC1.3.1: Given locale `ar`, when switching, then copy is Arabic and the layout is RTL.
+- AC1.3.2: Given locale `en`, when switching, then copy is English and the layout is LTR.
+
+### Progress notes
+(2026-12-02) Planned in Phase 2; not started.
