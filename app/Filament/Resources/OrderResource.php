@@ -244,7 +244,7 @@ class OrderResource extends Resource
                     }),
                 Tables\Actions\Action::make('anonymize')
                     ->label('Anonymize')
-                    ->icon('heroicon-m-user-slash')
+                    ->icon('heroicon-m-user-minus')
                     ->requiresConfirmation()
                     ->visible(fn (Order $record) => blank($record->anonymized_at))
                     ->action(function (Order $record) {
