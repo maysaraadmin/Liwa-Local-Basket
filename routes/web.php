@@ -6,6 +6,9 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderConfirmationController;
 use App\Http\Controllers\QrRedirectController;
 use App\Http\Controllers\ReorderController;
+use App\Http\Controllers\StripeWebhookController;
+use App\Models\Order;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'home'])->name('home');
@@ -29,6 +32,19 @@ Route::post('/checkout', [CheckoutController::class, 'store'])
     ->name('checkout.store');
 
 Route::get('/orders/{reference}', [OrderConfirmationController::class, 'show'])->name('orders.show');
+
+Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+
+Route::get('/checkout/payment/success', function (Request $request) {
+    $order = Order::where('payment_reference', $request->query('session_id'))->first();
+
+    return $order
+        ? redirect()->route('orders.show', $order->reference)
+        : redirect()->route('catalog');
+})->name('payment.success');
+
+Route::get('/checkout/payment/cancel', fn () => redirect()->route('checkout'))
+    ->name('payment.cancel');
 
 Route::get('/locale/{code}', function (string $code) {
     if (in_array($code, ['en', 'ar'], true)) {

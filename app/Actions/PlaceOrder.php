@@ -16,7 +16,7 @@ class PlaceOrder
     public const CONSENT_VERSION = 'v1';
 
     /**
-     * @param  array{name: string, phone: string, pickup_slot_id: int, notes: ?string, consent: bool, locale: string, source_qr_slug: ?string}  $data
+     * @param  array{name: string, phone: string, pickup_slot_id: int, notes: ?string, consent: bool, locale: string, source_qr_slug: ?string, payment_method?: string}  $data
      * @param  array<int, int>  $basket  product_id => quantity
      */
     public function execute(array $data, array $basket): Order
@@ -64,6 +64,7 @@ class PlaceOrder
 
         return DB::transaction(function () use ($data, $phone, $slot, $items, $total) {
             $reference = 'LLB-'.str_pad((string) ((int) Order::max('id') + 1), 4, '0', STR_PAD_LEFT);
+            $paymentMethod = ($data['payment_method'] ?? 'pickup') === 'card' ? 'card' : 'pickup';
 
             $order = Order::create([
                 'reference' => $reference,
@@ -78,6 +79,8 @@ class PlaceOrder
                 'locale' => $data['locale'] ?? app()->getLocale(),
                 'source_qr_slug' => $data['source_qr_slug'] ?? null,
                 'total_aed' => $total,
+                'payment_method' => $paymentMethod,
+                'payment_status' => $paymentMethod === 'card' ? 'awaiting' : 'unpaid',
             ]);
 
             $order->items()->createMany($items);

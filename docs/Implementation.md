@@ -39,6 +39,7 @@ none in MVP (cash/bank transfer at pickup) · Email: Laravel Mail · Queue: data
 | 4 | Producer notifications end-to-end (FR-23–28) | M | 1 | ✅ | Sprint 4 |
 | 5 | Reorder campaigns & opt-out (FR-37–42) | M | 1 | ✅ | Sprint 5 |
 | 6 | Privacy/evidence, admin polish, go-live prep (FR-43–47) | L | 1 | ✅ | Sprint 6 |
+| 7 | Online card payments via Stripe (optional) (FR-48–52) | M | 1 | ✅ | Sprint 7 |
 
 ---
 
@@ -341,3 +342,40 @@ this sprint adds the automated evidence tests (T-12), a failed-notifications das
 (FR-35/NFR-16), a schema guard proving no card data (FR-46), and the go-live/operations docs
 plus the v1.0.0 changelog. 8 feature/unit tests (AC6.1.1–AC6.3.2, S6.1, S6.2) green; full
 suite 47/47.
+
+---
+
+## Sprint 7: Online card payments via Stripe (optional) (FR-48–52)
+**Definition of done:** a guest can choose to pay online by card at checkout; the order is
+created and the visitor is redirected to Stripe's hosted Checkout; a signed webhook marks the
+order paid; paying at pickup still works; and no card data is ever stored.
+
+### F7.1 Stripe hosted checkout
+- [x] `PaymentGateway` contract + `StripeGateway` (hosted Checkout Session, AED, server-side amount)
+- [x] Orders carry `payment_method` (pickup|card) and `payment_status` (unpaid|awaiting|paid|failed|refunded)
+- [x] Card checkout redirects to Stripe; `payment_reference` stores the session id
+
+**Acceptance criteria**
+- AC7.1.1: Given checkout with `payment_method=card`, when submitted, then an order is created with `payment_method=card`, `payment_status=awaiting`, a `payment_reference` is stored, and the visitor is redirected to the gateway URL.
+- AC7.1.2: Given a signed `checkout.session.completed` webhook for a known session, when handled, then the order's `payment_status` becomes `paid`.
+- AC7.1.3: Given checkout without a card choice (default), then the order is created with `payment_method=pickup` and `payment_status=unpaid` (existing flow unchanged).
+
+### F7.2 Webhook security & reconciliation
+- [x] Webhook signature verified; invalid payloads rejected
+- [x] No card data stored (hosted checkout keeps card data off our servers)
+
+**Acceptance criteria**
+- AC7.2.1: Given a webhook with an invalid signature, when handled, then it is rejected with 400 and the order is unchanged.
+- AC7.2.2: Given the `orders` schema, then no card data columns exist.
+
+### F7.3 Payment visibility
+- [x] Confirmation page and admin order list show payment method/status
+
+**Acceptance criteria**
+- AC7.3.1: Given a paid order, when opening the confirmation, then the payment status is shown.
+
+### Progress notes
+(2026-12-02) Added `stripe/stripe-php`, `PaymentGateway` contract + `StripeGateway` (hosted
+Checkout, AED minor units), `StripeWebhookController` (signature-verified), payment fields on
+`orders`, a card option on checkout, and payment status on the confirmation + admin list. 6
+tests (AC7.1.1–AC7.3.1, S7.1, S7.2) green; full suite 53/53. Reverses D-003 (see D-006).

@@ -23,6 +23,11 @@
             <span>AED {{ number_format((float) $order->total_aed, 2) }}</span>
         </div>
 
+        <div class="mt-4 flex justify-between text-sm">
+            <span class="text-stone-500">{{ __('messages.payment_status') }}</span>
+            <span>{{ __('messages.payment_'.$order->payment_status) }}</span>
+        </div>
+
         <div class="mt-6 text-sm">
             <p class="font-medium">{{ __('messages.pickup_slot') }}</p>
             <p>{{ $order->slot->location->name_en ?? '' }}</p>

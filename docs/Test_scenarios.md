@@ -113,3 +113,13 @@ the criteria below. Every row is therefore a **gap** to close in the first sprin
 |---|---|---|---|---|
 | TN.S6.1 | S6.1 | Export an anonymized order | No real names/phones in the export columns | ✅ |
 | TN.S6.2 | S6.2 | Inspect the `orders` schema | No card data columns exist | ✅ |
+
+## Sprint 7
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.7.1 | AC7.1.1 | feature | Checkout with `payment_method=card` | Order card/awaiting + `payment_reference`; redirect to gateway | ✅ |
+| TN.7.2 | AC7.1.2 | feature | Signed `checkout.session.completed` webhook | Order `payment_status` = `paid` | ✅ |
+| TN.7.3 | AC7.1.3 | feature | Checkout with default method | Order `pickup`/`unpaid` | ✅ |
+| TN.7.4 | AC7.2.1, S7.1 | feature | Webhook with invalid signature | 400; order unchanged | ✅ |
+| TN.7.5 | AC7.2.2, S7.2 | unit | Inspect the `orders` schema | No card data columns exist | ✅ |
+| TN.7.6 | AC7.3.1 | feature | Confirmation for a paid order | Payment status shown | ✅ |

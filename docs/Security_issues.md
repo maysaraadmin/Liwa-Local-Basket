@@ -59,6 +59,19 @@
 - Is consent evidence retained per order? (status + version + timestamp, FR-43)
 - Can an order be de-anonymized? (anonymize is one-way; `anonymized_at` hides the action)
 
+## Sprint 7
+### Threats
+| ID | Threat | Area | Severity | Control | Test | Status |
+|---|---|---|---|---|---|---|
+| S7.1 | Webhook forgery / payment spoofing (marking an order paid without paying) | Payment | High | `Stripe-Signature` verified via `Webhook::constructEvent`; invalid payloads rejected with 400 | TN.S7.1 | ✅ |
+| S7.2 | Card data at rest | Privacy | High | Hosted Checkout — card data never touches our servers; only the session id is stored; no card columns | TN.S7.2 | ✅ |
+
+### Business-logic abuse cases
+- Can someone forge a webhook to mark an order paid? (no — signature is verified against the endpoint secret)
+- Can the client set the amount or currency? (no — amount is recomputed server-side from the order total in AED)
+- Can card data be stored or leaked? (no — hosted Checkout; only `payment_reference` is kept)
+- Can a failed payment leave an order marked paid? (no — only `checkout.session.completed` sets `paid`)
+
 ## Sprint 1
 ### Threats
 | ID | Threat | Area | Severity | Control | Test | Status |

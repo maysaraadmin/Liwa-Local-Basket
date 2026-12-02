@@ -128,6 +128,18 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('total_aed')
                     ->money('AED')
                     ->sortable(),
+                Tables\Columns\TextColumn::make('payment_method')
+                    ->label('Payment method')
+                    ->badge(),
+                Tables\Columns\TextColumn::make('payment_status')
+                    ->badge()
+                    ->colors([
+                        'warning' => 'unpaid',
+                        'info' => 'awaiting',
+                        'success' => 'paid',
+                        'danger' => 'failed',
+                        'gray' => 'refunded',
+                    ]),
                 Tables\Columns\IconColumn::make('anonymized_at')
                     ->label('Anonymized')
                     ->boolean()
@@ -149,6 +161,14 @@ class OrderResource extends Resource
                     ->relationship('slot', 'id')
                     ->label('Pickup slot')
                     ->multiple(),
+                Tables\Filters\SelectFilter::make('payment_status')
+                    ->options([
+                        'unpaid' => 'Unpaid',
+                        'awaiting' => 'Awaiting',
+                        'paid' => 'Paid',
+                        'failed' => 'Failed',
+                        'refunded' => 'Refunded',
+                    ]),
                 Tables\Filters\Filter::make('created_from')
                     ->form([
                         Forms\Components\DatePicker::make('created_from'),

@@ -34,6 +34,9 @@ class Order extends Model
         'locale',
         'source_qr_slug',
         'total_aed',
+        'payment_method',
+        'payment_status',
+        'payment_reference',
         'anonymized_at',
     ];
 

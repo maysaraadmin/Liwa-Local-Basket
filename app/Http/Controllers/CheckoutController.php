@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\PlaceOrder;
+use App\Contracts\PaymentGateway;
 use App\Models\PickupSlot;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
@@ -62,6 +63,7 @@ class CheckoutController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
             'consent' => ['accepted'],
             'token' => ['required', 'string'],
+            'payment_method' => ['nullable', 'in:pickup,card'],
         ]);
 
         if (! $request->session()->has('checkout_token') || $validated['token'] !== session('checkout_token')) {
@@ -79,9 +81,14 @@ class CheckoutController extends Controller
                 'consent' => $request->boolean('consent'),
                 'locale' => app()->getLocale(),
                 'source_qr_slug' => $request->input('src') ?: session('source_qr_slug'),
+                'payment_method' => $validated['payment_method'] ?? 'pickup',
             ], $basket);
         } catch (ValidationException $e) {
             return redirect()->back()->withErrors($e->errors())->withInput();
+        }
+
+        if ($order->payment_method === 'card') {
+            return redirect()->away(app(PaymentGateway::class)->createCheckoutSession($order));
         }
 
         return redirect()->route('orders.show', $order->reference);

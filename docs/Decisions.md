@@ -20,6 +20,17 @@ via WhatsApp/email only.
 **Decision:** Payment is cash or bank transfer at pickup; no card data stored.
 **Why:** SRS C-07/FR-46; avoids PCI scope and refund/escrow flows.
 **Rejected alternatives:** Online payment gateway (out of scope, SRS §9).
+**Status:** Superseded by D-006 (2026-12-02)
+
+## D-006 Online card payments via Stripe (optional) (2026-12-02)
+**Decision:** Add Stripe hosted Checkout as an optional payment method; card data never
+touches our servers (hosted page), the amount is computed server-side in AED, and a
+signature-verified webhook marks the order paid. Cash/transfer at pickup remains the default.
+**Why:** Pilot needs to accept card payments; Stripe is available to UAE trade-licence
+holders, has an official Laravel ecosystem, no monthly fee, and keeps PCI scope at SAQ-A
+(FR-46 still holds — no card data stored).
+**Rejected alternatives:** Telr / Network International / Checkout.com (custom integration,
+enterprise onboarding); storing card data (violates FR-46).
 **Status:** Active
 
 ## D-004 Anonymized export is the only order data published (2026-12-02)

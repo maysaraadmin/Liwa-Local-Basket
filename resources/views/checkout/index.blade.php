@@ -53,6 +53,20 @@
             <p class="mt-2 text-xs text-stone-500">{{ __('messages.privacy_note') }}</p>
         </div>
 
+        <fieldset>
+            <legend class="block text-sm font-medium">{{ __('messages.payment_method') }}</legend>
+            <div class="mt-2 space-y-2">
+                <label class="flex items-center gap-3 text-sm">
+                    <input type="radio" name="payment_method" value="pickup" @checked(old('payment_method', 'pickup') === 'pickup')>
+                    <span>{{ __('messages.pay_at_pickup') }}</span>
+                </label>
+                <label class="flex items-center gap-3 text-sm">
+                    <input type="radio" name="payment_method" value="card" @checked(old('payment_method') === 'card')>
+                    <span>{{ __('messages.pay_online_card') }}</span>
+                </label>
+            </div>
+        </fieldset>
+
         <button type="submit" class="rounded-lg bg-emerald-600 px-6 py-3 font-medium text-white hover:bg-emerald-700">
             {{ __('messages.submit_order') }}
         </button>
