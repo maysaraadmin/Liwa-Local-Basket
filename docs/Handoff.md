@@ -2,7 +2,7 @@
 
 ## Sprint 3 Handoff: Pickup slot UI, QR entry, confirmation (2026-12-02)
 **Status:** ✅ Done
-**Commit / PR:** recorded in follow-up commit (branch `sprint-3-pickup-qr`)
+**Commit / PR:** 86dad50 (branch `sprint-3-pickup-qr`; hash recorded in follow-up commit)
 
 ### Delivered
 - F3.1 QR entry — `/qr/{slug}` validates slug, stores source, redirects to catalog; invalid slug safe (ACs 2/2)
