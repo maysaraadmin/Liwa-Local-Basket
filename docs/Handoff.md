@@ -1,5 +1,45 @@
 # Handoff
 
+## Sprint 3 Handoff: Pickup slot UI, QR entry, confirmation (2026-12-02)
+**Status:** ✅ Done
+**Commit / PR:** recorded in follow-up commit (branch `sprint-3-pickup-qr`)
+
+### Delivered
+- F3.1 QR entry — `/qr/{slug}` validates slug, stores source, redirects to catalog; invalid slug safe (ACs 2/2)
+- F3.2 Slot selection — closed/full slots excluded; one slot required (ACs 3/3)
+- F3.3 Confirmation — reference, items, location, address, time (AC 1/1)
+
+### Not delivered / deferred
+- Nothing from Sprint 3.
+
+### Tests
+Unit 1/1 · Feature 29/29 (7 new PickupQrTest + 22 prior) · Integration 0/0 · Security 6/6 (S1.1, S1.2, S2.1–S2.3, S3.1)
+
+### Security
+- Controls applied: QR slug allowlist + fixed internal redirect (S3.1), server-side capacity check (S3.2).
+- Open threats: none from Sprint 3.
+
+### Deviations from plan
+- `src` falls back to the QR session source when not posted.
+
+### Known issues & tech debt
+- Baseline ACs (Sprint 0.x) still untested (I-001).
+- WhatsApp/Telegram channels are stubs (I-002); FR-15 customer message still deferred.
+
+### How to run / demo
+`php artisan migrate:fresh --seed` → `npm run build` → `php artisan serve`.
+Scan-equivalent: open `/qr/liwa-gate` → catalog → basket → checkout → confirmation.
+
+### Next sprint should know
+- Sprint 4 (producer notifications E2E) will exercise `NotifyProducer`, logs, retries, and manual resend; channels are stubs today.
+- Respect D-001..D-005.
+
+### Metrics
+ACs passed first run: 6/6 · User-reported issues since last sprint: 0 · Open security findings: 0 (Sprint 3) · Tests: 30 (dated 2026-12-02) · Size planned: M, sessions used: 1 · Model and tokens/cost: not tracked
+
+### Review
+(pending planner review)
+
 ## Sprint 2 Handoff: Basket & checkout, consent, phone, idempotency (2026-12-02)
 **Status:** ✅ Done
 **Commit / PR:** 65eafe1 (branch `sprint-2-checkout`; hash recorded in follow-up commit)

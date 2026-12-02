@@ -78,7 +78,7 @@ class CheckoutController extends Controller
                 'notes' => $validated['notes'] ?? null,
                 'consent' => $request->boolean('consent'),
                 'locale' => app()->getLocale(),
-                'source_qr_slug' => $request->input('src'),
+                'source_qr_slug' => $request->input('src') ?: session('source_qr_slug'),
             ], $basket);
         } catch (ValidationException $e) {
             return redirect()->back()->withErrors($e->errors())->withInput();

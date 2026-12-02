@@ -65,3 +65,18 @@ the criteria below. Every row is therefore a **gap** to close in the first sprin
 | TN.S2.1 | S2.1 | Post a tampered total/price | Server total from DB prices, not client | ✅ |
 | TN.S2.2 | S2.2 | Post with consent=0 | Order not created | ✅ |
 | TN.S2.3 | S2.3 | Guess another reference / list orders | No listing; only exact reference resolves | ✅ |
+
+## Sprint 3
+| ID | Covers | Type | Scenario | Expected | Status |
+|---|---|---|---|---|---|
+| TN.3.1 | AC3.1.1 | feature | GET `/qr/liwa-gate` | Redirect to `/catalog`; source stored | ✅ |
+| TN.3.2 | AC3.1.2 | feature | GET `/qr/bad slug!` | Redirect to `/catalog`, no error | ✅ |
+| TN.3.3 | AC3.2.1 | feature | Checkout with a closed slot | Closed slot not offered | ✅ |
+| TN.3.4 | AC3.2.2 | feature | Checkout with a full slot | Full slot not offered | ✅ |
+| TN.3.5 | AC3.2.3, S3.2 | feature | Submit without a slot / with a full slot | Rejected | ✅ |
+| TN.3.6 | AC3.3.1 | feature | Open confirmation | Reference, items, location, address, time shown | ✅ |
+
+### Security tests
+| ID | Covers threat | Scenario | Expected | Status |
+|---|---|---|---|---|
+| TN.S3.1 | S3.1 | GET `/qr/http://evil.com` | No off-site redirect | ✅ |
