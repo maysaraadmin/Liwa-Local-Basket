@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\PlaceOrder;
 use App\Contracts\PaymentGateway;
+use App\Models\DiscountCode;
 use App\Models\PickupSlot;
 use App\Services\OrderCalculator;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,8 @@ class CheckoutController extends Controller
     public function create(): View|RedirectResponse
     {
         $basket = session('basket', []);
-        $calculation = $this->calculator->calculate($basket);
+        $discount = $this->resolveDiscount(session('discount_code'));
+        $calculation = $this->calculator->calculate($basket, $discount);
 
         if ($calculation['lines'] === []) {
             return redirect()->route('basket')->with('error', __('messages.empty_basket'));
@@ -39,7 +41,10 @@ class CheckoutController extends Controller
 
         return view('checkout.index', [
             'lines' => $calculation['lines'],
+            'subtotal' => $calculation['subtotal'],
+            'discount' => $calculation['discount'],
             'total' => $calculation['total'],
+            'discountCode' => $discount?->code,
             'slots' => $slots,
             'token' => $token,
         ]);
@@ -62,6 +67,7 @@ class CheckoutController extends Controller
         }
 
         $basket = session('basket', []);
+        $discount = $this->resolveDiscount(session('discount_code'));
 
         try {
             $order = $placeOrder->execute([
@@ -73,6 +79,7 @@ class CheckoutController extends Controller
                 'locale' => app()->getLocale(),
                 'source_qr_slug' => $request->input('src') ?: session('source_qr_slug'),
                 'payment_method' => $validated['payment_method'] ?? 'pickup',
+                'discount_code' => $discount?->code,
             ], $basket);
         } catch (ValidationException $e) {
             return redirect()->back()->withErrors($e->errors())->withInput();
@@ -83,5 +90,18 @@ class CheckoutController extends Controller
         }
 
         return redirect()->route('orders.show', $order->reference);
+    }
+
+    private function resolveDiscount(?string $code): ?DiscountCode
+    {
+        if (! $code) {
+            return null;
+        }
+
+        $discount = DiscountCode::where('code', $code)->first();
+
+        $subtotal = (int) $this->calculator->calculate(session('basket', []))['subtotal'];
+
+        return ($discount && $discount->isUsable($subtotal)) ? $discount : null;
     }
 }

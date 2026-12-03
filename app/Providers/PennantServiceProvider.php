@@ -19,6 +19,6 @@ class PennantServiceProvider extends ServiceProvider
 
         Feature::define('inventory_tracking', fn () => false);
 
-        Feature::define('discount_codes', fn () => false);
+        Feature::define('discount_codes', fn () => true);
     }
 }

@@ -4,10 +4,13 @@ namespace Database\Seeders;
 
 use App\Models\Campaign;
 use App\Models\Category;
+use App\Models\DiscountCode;
 use App\Models\PickupLocation;
 use App\Models\PickupSlot;
 use App\Models\Producer;
 use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -160,5 +163,55 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->command?->info('Seeded demo catalog, pickup slots, and campaign.');
+
+        $medjool = Product::where('name_en', 'Premium Medjool Dates')->first();
+        if ($medjool) {
+            $variants = [
+                ['name_en' => '500 g box', 'name_ar' => 'صندوق 500 جرام', 'price_aed' => 25.00, 'sort_order' => 1],
+                ['name_en' => '1 kg box', 'name_ar' => 'صندوق 1 كجم', 'price_aed' => 45.00, 'sort_order' => 2],
+                ['name_en' => '2 kg box', 'name_ar' => 'صندوق 2 كجم', 'price_aed' => 85.00, 'sort_order' => 3],
+            ];
+
+            foreach ($variants as $variant) {
+                ProductVariant::updateOrCreate(
+                    ['product_id' => $medjool->id, 'name_en' => $variant['name_en']],
+                    [
+                        'product_id' => $medjool->id,
+                        'name_en' => $variant['name_en'],
+                        'name_ar' => $variant['name_ar'],
+                        'price_aed' => $variant['price_aed'],
+                        'stock_status' => 'available',
+                        'sort_order' => $variant['sort_order'],
+                        'is_active' => true,
+                    ],
+                );
+            }
+        }
+
+        DiscountCode::updateOrCreate(
+            ['code' => 'SALE25'],
+            [
+                'code' => 'SALE25',
+                'type' => 'percent',
+                'value' => 25,
+                'min_total_aed' => 0,
+                'is_active' => true,
+            ],
+        );
+
+        $testimonials = [
+            ['author_name' => 'Ahmed Al Mansoori', 'author_title' => 'Local resident', 'content_en' => 'Fresh dates and beautiful packaging. Perfect for gifts.', 'content_ar' => 'تمر طازج وتغليف جميل. مثالي للإهداء.', 'rating' => 5, 'sort_order' => 1],
+            ['author_name' => 'Mona Khalifa', 'author_title' => 'Festival visitor', 'content_en' => 'Easy to order and the pickup was quick at the gate.', 'content_ar' => 'سهل الطلب والاستلام كان سريعاً عند البوابة.', 'rating' => 5, 'sort_order' => 2],
+            ['author_name' => 'Saeed Al Hamdani', 'author_title' => 'Chef', 'content_en' => 'The date syrup and tahina are now staples in my kitchen.', 'content_ar' => 'دبس التمر والطحينة أصبحا أساسيين في مطبخي.', 'rating' => 5, 'sort_order' => 3],
+        ];
+
+        foreach ($testimonials as $testimonial) {
+            Testimonial::updateOrCreate(
+                ['author_name' => $testimonial['author_name']],
+                $testimonial,
+            );
+        }
+
+        $this->command?->info('Seeded variants, discount code, and testimonials.');
     }
 }

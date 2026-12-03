@@ -7,12 +7,15 @@ use App\Http\Controllers\OrderConfirmationController;
 use App\Http\Controllers\QrRedirectController;
 use App\Http\Controllers\ReorderController;
 use App\Http\Controllers\StripeWebhookController;
+use App\Http\Controllers\WishlistController;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'home'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog');
+Route::get('/catalog/category/{slug}', [CatalogController::class, 'category'])->name('catalog.category');
+Route::get('/producers', [CatalogController::class, 'producers'])->name('catalog.producers');
 Route::get('/catalog/{producer}', [CatalogController::class, 'producer'])->name('catalog.producer');
 Route::get('/qr/{slug}', [QrRedirectController::class, 'show'])->name('qr');
 
@@ -21,10 +24,15 @@ Route::post('/reorder/{slug}/opt-out', [ReorderController::class, 'optOut'])
     ->middleware('throttle:5,1')
     ->name('reorder.opt-out');
 
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
+Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+
 Route::get('/basket', [BasketController::class, 'index'])->name('basket');
 Route::post('/basket', [BasketController::class, 'add'])->name('basket.add');
-Route::patch('/basket/{product}', [BasketController::class, 'update'])->name('basket.update');
-Route::delete('/basket/{product}', [BasketController::class, 'destroy'])->name('basket.remove');
+Route::post('/basket/discount', [BasketController::class, 'applyDiscount'])->name('basket.discount');
+Route::post('/basket/discount/remove', [BasketController::class, 'removeDiscount'])->name('basket.discount.remove');
+Route::patch('/basket/{key}', [BasketController::class, 'update'])->name('basket.update');
+Route::delete('/basket/{key}', [BasketController::class, 'destroy'])->name('basket.remove');
 
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])

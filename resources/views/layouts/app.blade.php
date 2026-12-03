@@ -17,6 +17,9 @@
         </a>
         <div class="flex items-center gap-3 text-sm">
             <a href="{{ route('catalog') }}" class="hover:underline">{{ __('messages.catalog') }}</a>
+            <a href="{{ route('catalog.producers') }}" class="hover:underline">{{ __('messages.producers') }}</a>
+            <a href="{{ route('wishlist') }}" class="hover:underline">{{ __('messages.wishlist') }}</a>
+            <a href="{{ route('basket') }}" class="hover:underline">{{ __('messages.basket') }}</a>
             <span class="text-stone-300 dark:text-stone-700">|</span>
             <a href="{{ route('locale', 'en') }}"
                class="rounded px-2 py-1 {{ app()->getLocale() === 'en' ? 'bg-emerald-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-stone-800' }}">EN</a>

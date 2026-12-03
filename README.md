@@ -63,10 +63,14 @@ Highlights:
 | Area | Capabilities |
 |------|--------------|
 | **Ordering** | Session basket, guest checkout, server-side `OrderCalculator`, reference-gated confirmation |
-| **Producers** | Per-producer catalogs, pickup locations & slots, partnership-proof uploads |
+| **Catalog** | Category landing pages + mega-menu, EN/AR search, producer + category filters, featured & related products |
+| **Variants** | Per-product options (size/filling) with price ranges, variant-aware basket & order lines |
+| **Producers** | Per-producer catalogs, "Our producers" showcase, pickup locations & slots, partnership-proof uploads |
 | **Reorder** | QR source tracking, campaign landing pages, click/order analytics, phone-hash opt-out |
 | **Privacy** | Consent versioning, `AnonymizeOrder`, anonymized-aware CSV export, audit logs |
 | **Payments** | Stripe Hosted Checkout (optional), verified webhooks, no card data stored |
+| **Discounts** | Promo codes (percent/fixed, min-total, expiry, usage caps) at basket & checkout |
+| **Engagement** | Session wishlist, privacy-safe testimonials, festival countdown |
 | **Admin** | Filament dashboard, validated status state machine, resend/anonymize/export actions |
 | **Platform** | Feature flags (Pennant), structured JSON logging, health checks, rate limiting |
 
@@ -283,16 +287,22 @@ See [`docs/Security_issues.md`](docs/Security_issues.md) for threat models.
 
 | Method | URI | Controller | Description |
 |--------|-----|------------|-------------|
-| GET | `/` | `CatalogController@home` | Landing page |
-| GET | `/catalog` | `CatalogController@index` | Product catalog |
-| GET | `/catalog/{producer}` | `CatalogController@producer` | Producer catalog |
+| GET | `/` | `CatalogController@home` | Landing page (featured, categories, producers, testimonials, countdown) |
+| GET | `/catalog` | `CatalogController@index` | Product catalog (search `q`, producer/category filters) |
+| GET | `/catalog/category/{slug}` | `CatalogController@category` | Category landing page |
+| GET | `/producers` | `CatalogController@producers` | Producers showcase |
+| GET | `/catalog/{producer}` | `CatalogController@producer` | Producer catalog (+ related products) |
 | GET | `/qr/{slug}` | `QrRedirectController@show` | QR entry → catalog |
 | GET | `/reorder/{slug}` | `ReorderController@show` | Reorder landing |
 | POST | `/reorder/{slug}/opt-out` | `ReorderController@optOut` | Opt-out (rate limited) |
+| GET | `/wishlist` | `WishlistController@index` | Session wishlist |
+| POST | `/wishlist/{product}` | `WishlistController@toggle` | Toggle wishlist item |
 | GET | `/basket` | `BasketController@index` | View basket |
-| POST | `/basket` | `BasketController@add` | Add to basket |
-| PATCH | `/basket/{product}` | `BasketController@update` | Update quantity |
-| DELETE | `/basket/{product}` | `BasketController@destroy` | Remove item |
+| POST | `/basket` | `BasketController@add` | Add to basket (`product_id`, optional `variant_id`) |
+| POST | `/basket/discount` | `BasketController@applyDiscount` | Apply promo code |
+| POST | `/basket/discount/remove` | `BasketController@removeDiscount` | Remove promo code |
+| PATCH | `/basket/{key}` | `BasketController@update` | Update quantity (`key` = `product` or `product-variant`) |
+| DELETE | `/basket/{key}` | `BasketController@destroy` | Remove item |
 | GET | `/checkout` | `CheckoutController@create` | Checkout form |
 | POST | `/checkout` | `CheckoutController@store` | Place order (rate limited) |
 | GET | `/orders/{reference}` | `OrderConfirmationController@show` | Confirmation |
@@ -307,9 +317,10 @@ See [`docs/Security_issues.md`](docs/Security_issues.md) for threat models.
 ## Admin Panel (Filament)
 
 **Resources:**
-- Producers, Categories, Products, Pickup Locations, Pickup Slots
+- Producers, Categories, Products (with variant relation manager), Pickup Locations, Pickup Slots
 - Orders (with Items relation manager)
 - Campaigns, Notification Logs, Audit Logs, Opt-outs
+- Discount Codes, Testimonials
 
 **Order Actions:**
 - **Update Status** → Validated transitions + audit log
@@ -331,7 +342,7 @@ See [`docs/Security_issues.md`](docs/Security_issues.md) for threat models.
 | `customer_notifications` | `false` | Email/SMS to customers |
 | `producer_portal` | `false` | Producer self-service |
 | `inventory_tracking` | `false` | Stock decrement on order |
-| `discount_codes` | `false` | Coupon/promo system |
+| `discount_codes` | `true` | Coupon/promo system |
 
 Check in code: `Feature::active('stripe_payments')` or Blade: `@feature('stripe_payments')`.
 
@@ -404,16 +415,16 @@ RUN composer install --no-dev --optimize-autoloader \
 app/
 ├── Actions/              # PlaceOrder, AnonymizeOrder, SendCampaign
 ├── Contracts/            # PaymentGateway, NotificationChannel
-├── Filament/             # Admin resources, widgets, exports
+├── Filament/             # Admin resources (incl. DiscountCode, Testimonial, Variants), widgets, exports
 ├── Http/
-│   ├── Controllers/      # Web controllers
+│   ├── Controllers/      # Web controllers (Catalog, Basket, Checkout, Wishlist, Reorder, QR)
 │   └── Middleware/       # SecurityHeaders, SetLocale
 ├── Jobs/                 # NotifyProducer (queued)
-├── Models/               # Eloquent models + Concerns (state machine)
+├── Models/               # Eloquent models + Concerns (state machine); ProductVariant, DiscountCode, Testimonial
 ├── Notifications/        # OrderConfirmationNotification
 ├── Payments/             # StripeGateway
 ├── Providers/            # PennantServiceProvider, Filament, App
-└── Services/             # OrderCalculator (shared logic)
+└── Services/             # OrderCalculator (variants + discounts, shared logic)
 
 database/
 ├── migrations/           # Schema + indexes

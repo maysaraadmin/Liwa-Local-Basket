@@ -45,6 +45,11 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('sort_order');
+    }
+
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
@@ -58,5 +63,24 @@ class Product extends Model
     public function isSoldOut(): bool
     {
         return $this->stock_status === 'sold_out';
+    }
+
+    /**
+     * @return array{min: float, max: float, has_range: bool}
+     */
+    public function priceRange(): array
+    {
+        $prices = $this->variants
+            ->where('is_active', true)
+            ->pluck('price_aed')
+            ->map(fn ($price) => (float) $price);
+
+        if ($prices->isEmpty()) {
+            $price = (float) $this->price_aed;
+
+            return ['min' => $price, 'max' => $price, 'has_range' => false];
+        }
+
+        return ['min' => (float) $prices->min(), 'max' => (float) $prices->max(), 'has_range' => true];
     }
 }

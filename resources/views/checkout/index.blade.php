@@ -77,14 +77,30 @@
         <ul class="mt-4 divide-y divide-stone-200 dark:divide-stone-800">
             @foreach ($lines as $line)
                 <li class="flex justify-between py-2 text-sm">
-                    <span>{{ $line['product']->name_en }} × {{ $line['quantity'] }}</span>
+                    <span>
+                        {{ $line['product']->name_en }}
+                        @if ($line['variant']) ({{ $line['variant']->displayName() }}) @endif
+                        × {{ $line['quantity'] }}
+                    </span>
                     <span>AED {{ number_format((float) $line['line_total'], 2) }}</span>
                 </li>
             @endforeach
         </ul>
-        <div class="mt-4 flex justify-between border-t border-stone-200 pt-4 font-semibold dark:border-stone-800">
-            <span>{{ __('messages.total') }}</span>
-            <span>AED {{ number_format((float) $total, 2) }}</span>
+        <div class="mt-4 space-y-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+            <div class="flex justify-between">
+                <span>{{ __('messages.subtotal') }}</span>
+                <span>AED {{ number_format((float) $subtotal, 2) }}</span>
+            </div>
+            @if ($discount > 0)
+                <div class="flex justify-between text-emerald-700 dark:text-emerald-400">
+                    <span>{{ __('messages.discount') }} {{ $discountCode ? '('.$discountCode.')' : '' }}</span>
+                    <span>− AED {{ number_format((float) $discount, 2) }}</span>
+                </div>
+            @endif
+            <div class="flex justify-between font-semibold">
+                <span>{{ __('messages.total') }}</span>
+                <span>AED {{ number_format((float) $total, 2) }}</span>
+            </div>
         </div>
     </aside>
 </div>

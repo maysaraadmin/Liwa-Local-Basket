@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Jobs\NotifyProducer;
 use App\Models\Campaign;
 use App\Models\CampaignEvent;
+use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\PickupSlot;
 use App\Notifications\OrderConfirmationNotification;
@@ -21,8 +22,8 @@ class PlaceOrder
     ) {}
 
     /**
-     * @param  array{name: string, phone: string, pickup_slot_id: int, notes: ?string, consent: bool, locale: string, source_qr_slug: ?string, payment_method?: string}  $data
-     * @param  array<int, int>  $basket  product_id => quantity
+     * @param  array{name: string, phone: string, pickup_slot_id: int, notes: ?string, consent: bool, locale: string, source_qr_slug: ?string, payment_method?: string, discount_code?: ?string}  $data
+     * @param  array<int|string, int>  $basket  product_id => quantity
      */
     public function execute(array $data, array $basket): Order
     {
@@ -42,13 +43,17 @@ class PlaceOrder
             throw ValidationException::withMessages(['pickup_slot_id' => __('messages.no_slots')]);
         }
 
-        $calculation = $this->calculator->calculateForOrder($basket);
+        $discount = ($data['discount_code'] ?? null)
+            ? DiscountCode::where('code', $data['discount_code'])->first()
+            : null;
+
+        $calculation = $this->calculator->calculateForOrder($basket, $discount);
 
         if ($calculation['items'] === []) {
             throw ValidationException::withMessages(['basket' => __('messages.empty_basket')]);
         }
 
-        return DB::transaction(function () use ($data, $phone, $slot, $calculation) {
+        return DB::transaction(function () use ($data, $phone, $slot, $calculation, $discount) {
             $reference = 'LLB-'.str_pad((string) ((int) Order::max('id') + 1), 4, '0', STR_PAD_LEFT);
             $paymentMethod = ($data['payment_method'] ?? 'pickup') === 'card' ? 'card' : 'pickup';
 
@@ -65,11 +70,17 @@ class PlaceOrder
                 'locale' => $data['locale'] ?? app()->getLocale(),
                 'source_qr_slug' => $data['source_qr_slug'] ?? null,
                 'total_aed' => $calculation['total'],
+                'discount_code' => $discount?->code,
+                'discount_aed' => $calculation['discount'],
                 'payment_method' => $paymentMethod,
                 'payment_status' => $paymentMethod === 'card' ? 'awaiting' : 'unpaid',
             ]);
 
             $order->items()->createMany($calculation['items']);
+
+            if ($discount) {
+                $discount->increment('used_count');
+            }
 
             if ($campaignSlug = session('campaign_slug')) {
                 $campaign = Campaign::where('slug', $campaignSlug)->first();
@@ -91,7 +102,7 @@ class PlaceOrder
             $order->load('items.product', 'slot.location');
             $order->notify(new OrderConfirmationNotification($order));
 
-            session()->forget(['basket', 'checkout_token']);
+            session()->forget(['basket', 'checkout_token', 'discount_code']);
 
             return $order->refresh();
         });

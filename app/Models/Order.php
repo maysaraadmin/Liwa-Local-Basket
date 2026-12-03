@@ -38,6 +38,8 @@ class Order extends Model
         'locale',
         'source_qr_slug',
         'total_aed',
+        'discount_code',
+        'discount_aed',
         'payment_method',
         'payment_status',
         'payment_reference',
@@ -50,6 +52,7 @@ class Order extends Model
             'consent_given' => 'boolean',
             'consent_at' => 'datetime',
             'total_aed' => 'decimal:2',
+            'discount_aed' => 'decimal:2',
             'anonymized_at' => 'datetime',
         ];
     }
