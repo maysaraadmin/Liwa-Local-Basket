@@ -55,10 +55,12 @@
                     <input type="radio" name="payment_method" value="pickup" @checked(old('payment_method', 'pickup') === 'pickup')>
                     <span>{{ __('messages.pay_at_pickup') }}</span>
                 </label>
-                <label class="flex items-center gap-3 text-sm">
-                    <input type="radio" name="payment_method" value="card" @checked(old('payment_method') === 'card')>
-                    <span>{{ __('messages.pay_online_card') }}</span>
-                </label>
+                @if (\Laravel\Pennant\Feature::active('stripe_payments'))
+                    <label class="flex items-center gap-3 text-sm">
+                        <input type="radio" name="payment_method" value="card" @checked(old('payment_method') === 'card')>
+                        <span>{{ __('messages.pay_online_card') }}</span>
+                    </label>
+                @endif
             </div>
         </fieldset>
 

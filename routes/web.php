@@ -51,8 +51,16 @@ Route::get('/checkout/payment/success', function (Request $request) {
         : redirect()->route('catalog');
 })->name('payment.success');
 
-Route::get('/checkout/payment/cancel', fn () => redirect()->route('checkout'))
-    ->name('payment.cancel');
+Route::get('/checkout/payment/cancel', function (Request $request) {
+    $reference = $request->query('reference');
+
+    if ($reference && Order::where('reference', $reference)->exists()) {
+        return redirect()->route('orders.show', $reference)
+            ->with('status', __('messages.payment_cancelled'));
+    }
+
+    return redirect()->route('checkout');
+})->name('payment.cancel');
 
 Route::get('/locale/{code}', function (string $code) {
     if (in_array($code, ['en', 'ar'], true)) {

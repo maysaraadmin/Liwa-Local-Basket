@@ -26,7 +26,7 @@ class StripeGateway implements PaymentGateway
                 ],
             ]],
             'success_url' => route('payment.success').'?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('payment.cancel'),
+            'cancel_url' => route('payment.cancel', ['reference' => $order->reference]),
             'client_reference_id' => $order->reference,
             'metadata' => ['order_id' => (string) $order->id],
         ]);
