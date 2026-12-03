@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Campaign;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\DiscountCode;
 use App\Models\PickupLocation;
 use App\Models\PickupSlot;
@@ -213,5 +214,17 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->command?->info('Seeded variants, discount code, and testimonials.');
+
+        Customer::updateOrCreate(
+            ['phone' => '+971500001234'],
+            [
+                'name' => 'Demo Customer',
+                'email' => 'customer@liwalocalbasket.ae',
+                'phone' => '+971500001234',
+                'password' => Hash::make('password'),
+            ],
+        );
+
+        $this->command?->info('Seeded demo customer account.');
     }
 }

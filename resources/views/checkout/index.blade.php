@@ -10,13 +10,13 @@
 
         <div>
             <label for="name" class="label">{{ __('messages.full_name') }}</label>
-            <input id="name" name="name" type="text" value="{{ old('name') }}" required class="input mt-1">
+            <input id="name" name="name" type="text" value="{{ old('name', $customerName) }}" required class="input mt-1">
             @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label for="phone" class="label">{{ __('messages.phone_number') }}</label>
-            <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required class="input mt-1">
+            <input id="phone" name="phone" type="tel" value="{{ old('phone', $customerPhone) }}" required class="input mt-1">
             @error('phone') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 

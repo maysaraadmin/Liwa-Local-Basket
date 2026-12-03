@@ -9,6 +9,7 @@ use App\Models\PickupSlot;
 use App\Services\OrderCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -39,6 +40,8 @@ class CheckoutController extends Controller
         $token = (string) Str::uuid();
         session(['checkout_token' => $token]);
 
+        $customer = Auth::guard('customer')->user();
+
         return view('checkout.index', [
             'lines' => $calculation['lines'],
             'subtotal' => $calculation['subtotal'],
@@ -47,6 +50,8 @@ class CheckoutController extends Controller
             'discountCode' => $discount?->code,
             'slots' => $slots,
             'token' => $token,
+            'customerName' => $customer?->name,
+            'customerPhone' => $customer?->phone,
         ]);
     }
 

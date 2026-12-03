@@ -3,6 +3,10 @@
 use App\Http\Controllers\BasketController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
+use App\Http\Controllers\Customer\DashboardController;
+use App\Http\Controllers\Customer\LocationController;
+use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\OrderConfirmationController;
 use App\Http\Controllers\QrRedirectController;
 use App\Http\Controllers\ReorderController;
@@ -13,6 +17,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'home'])->name('home');
+
+Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [CustomerAuthController::class, 'login']);
+Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
+
+Route::middleware('auth:customer')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::patch('/profile', [ProfileController::class, 'update']);
+    Route::get('/locations', [LocationController::class, 'index'])->name('locations');
+    Route::post('/locations/{location}/preferred', [LocationController::class, 'setPreferred'])->name('locations.preferred');
+});
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog');
 Route::get('/catalog/category/{slug}', [CatalogController::class, 'category'])->name('catalog.category');
 Route::get('/producers', [CatalogController::class, 'producers'])->name('catalog.producers');

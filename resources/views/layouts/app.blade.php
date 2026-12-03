@@ -25,6 +25,16 @@
             <a href="{{ route('catalog.producers') }}" class="hidden rounded-lg px-3 py-2 hover:bg-stone-200 sm:inline-block dark:hover:bg-stone-800">{{ __('messages.producers') }}</a>
             <a href="{{ route('wishlist') }}" class="rounded-lg px-3 py-2 hover:bg-stone-200 dark:hover:bg-stone-800">{{ __('messages.wishlist') }}</a>
             <a href="{{ route('basket') }}" class="rounded-lg px-3 py-2 hover:bg-stone-200 dark:hover:bg-stone-800">{{ __('messages.basket') }}</a>
+            @auth('customer')
+                <a href="{{ route('dashboard') }}" class="hidden rounded-lg px-3 py-2 hover:bg-stone-200 sm:inline-block dark:hover:bg-stone-800">{{ __('messages.dashboard') }}</a>
+                <a href="{{ route('locations') }}" class="hidden rounded-lg px-3 py-2 hover:bg-stone-200 md:inline-block dark:hover:bg-stone-800">{{ __('messages.locations') }}</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="rounded-lg px-3 py-2 hover:bg-stone-200 dark:hover:bg-stone-800">{{ __('messages.logout') }}</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="rounded-lg px-3 py-2 hover:bg-stone-200 dark:hover:bg-stone-800">{{ __('messages.login') }}</a>
+            @endauth
             <span class="mx-1 hidden text-stone-300 sm:inline dark:text-stone-700">|</span>
             <a href="{{ route('locale', 'en') }}"
                class="rounded-lg px-2 py-1 {{ app()->getLocale() === 'en' ? 'bg-emerald-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-stone-800' }}">EN</a>
