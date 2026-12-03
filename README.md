@@ -1,73 +1,74 @@
+<div align="center">
+
 # Liwa Local Basket
 
-Pre-order and festival-pickup platform for licensed Al Dhafra producers, with a post-festival reorder channel. Built as a self-hostable Laravel monolith (Blade + Tailwind + SQLite/PostgreSQL + Filament) per `docs/SRS.md`.
+**Pre-order & festival-pickup platform for licensed Al Dhafra producers — with a post-festival reorder channel.**
+
+A self-hostable Laravel monolith (Blade + Tailwind + SQLite/PostgreSQL + Filament), built per [`docs/SRS.md`](docs/SRS.md).
+
+<p>
+  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php&logoColor=white">
+  <img alt="Laravel" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
+  <img alt="Filament" src="https://img.shields.io/badge/Filament-3-000000">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-56%20passing-brightgreen">
+  <img alt="Static Analysis" src="https://img.shields.io/badge/PHPStan-level%205-blue">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
+</p>
+
+</div>
 
 ---
 
-## 🏆 For Hackathon Judges (Tatweer) — Quick Evaluation
+## Table of Contents
 
-| What You Need | Location | Time to Review |
-|---------------|----------|----------------|
-| **Problem & Solution** | `docs/problem-statement.md` | 2 min |
-| **Requirements (SRS)** | `docs/SRS.md` | 5 min |
-| **Live Demo Script (≤3 min)** | `docs/Demo_script.md` | 3 min |
-| **Test Execution Record (T-01–T-15)** | `docs/Test_execution.md` | 3 min |
-| **Anonymized Evidence Export** | `docs/evidence/anonymized-orders.csv` | 1 min |
-| **Partnership Proofs (2 producers)** | `docs/partnership-proof/` | 2 min |
-| **Security Threat Models** | `docs/Security_issues.md` | 5 min |
-| **Architecture & Decisions** | `docs/Architecture.md`, `docs/Decisions.md` | 5 min |
-| **Operations & Go-Live** | `docs/Operations.md`, `docs/Go_live_checklist.md` | 3 min |
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Architecture](#architecture-overview)
+- [Tech Stack](#stack)
+- [Prerequisites](#prerequisites)
+- [Quick Start](#quick-start)
+- [Development Workflow](#development-workflow)
+- [Configuration](#configuration)
+- [Security](#security-features)
+- [API Endpoints](#api-endpoints-web-routes)
+- [Admin Panel](#admin-panel-filament)
+- [Feature Flags](#feature-flags-laravel-pennant)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Project Structure](#project-structure)
+- [Contributing](#contributing)
+- [License](#license)
+- [References](#references)
 
-### 🎯 Scoring Highlights
+---
 
-| Category | Evidence | Score Impact |
-|----------|----------|--------------|
-| **Problem Understanding** | Clear problem statement, user journeys, SRS with 50+ FRs/NFRs | ✅ |
-| **Technical Excellence** | Laravel 13, PHP 8.3, Filament 3, Tailwind v4, zero card data (PCI DSS), CSP/HSTS | ✅ |
-| **Privacy & Compliance** | Consent versioning, anonymization, opt-out, phone hashing, no PII in exports | ✅ |
-| **Testing Rigor** | 56 tests (unit + feature), security tests (S2.x, S7.x), AC-traceable | ✅ |
-| **Code Quality** | PHPStan level 5, Pint, architecture (Actions, Contracts, Services, State Machine) | ✅ |
-| **DevOps Maturity** | GitLab CI, Woodpecker CI, Renovate, Makefile, structured logging, health checks | ✅ |
-| **Innovation** | QR→catalog source tracking, feature flags (Pennant), reorder campaigns with analytics | ✅ |
-| **Documentation** | 15+ markdown docs, sprint-by-sprint log, threat models, runbooks | ✅ |
-| **Open Source** | All CI/CD with open tools (no vendor lock-in), MIT license | ✅ |
-| **Arabic/RTL Support** | Full i18n, RTL layout, locale switching, localized notifications | ✅ |
+## Overview
 
-### ⚡ Quick Start for Judges
+Liwa Local Basket lets licensed Al Dhafra producers pre-sell goods ahead of a festival, and lets customers pick up during the event. After the festival, a QR-driven **reorder channel** keeps the relationship alive with tracked campaigns and one-tap opt-out.
 
-```sh
-# One-command setup (requires Docker)
-docker run --rm -v $(pwd):/app -w /app php:8.3-cli-alpine sh -c "
-  apk add --no-cache git unzip libzip-dev libpng-dev icu-dev oniguruma-dev postgresql-dev nodejs npm
-  docker-php-ext-install -j$(nproc) pdo pdo_mysql pdo_pgsql zip intl opcache bcmath
-  curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-  composer install --no-interaction
-  cp .env.example .env
-  php artisan key:generate
-  php artisan migrate --seed --force
-  npm ci && npm run build
-  php artisan serve --host=0.0.0.0 --port=8000
-"
-# Visit: http://localhost:8000
-# Admin: http://localhost:8000/admin (admin@liwalocalbasket.ae / password)
-```
+Highlights:
 
-> **Note:** Stripe test keys are pre-configured in `.env` for card payment demo. Webhook requires ngrok for live testing.
+- **Guest-first checkout** — no account required; consent, phone, and pickup slot captured per order.
+- **Server-authoritative totals** — prices are recalculated server-side; the client cannot tamper.
+- **Privacy by design** — consent versioning, one-way anonymization, phone-hash opt-out, and PII-free exports.
+- **Zero card data** — Stripe Hosted Checkout keeps the server out of PCI scope.
+- **Arabic / RTL ready** — full i18n with locale switching and localized notifications.
+- **Self-hostable & open** — open-source CI/CD (GitLab, Woodpecker, Renovate), no vendor lock-in.
 
-### 📋 Judge Checklist (Copy-Paste)
+---
 
-- [ ] Problem statement aligns with Al Dhafra producer needs
-- [ ] SRS covers all functional/non-functional requirements
-- [ ] Demo script shows complete user flow (QR → catalog → basket → checkout → confirmation)
-- [ ] Tests pass: `php artisan test` (56/56)
-- [ ] Security: No card data stored, CSP/HSTS, consent versioning, anonymization works
-- [ ] Privacy: Opt-out functional, exports anonymized, phone hashing in campaigns
-- [ ] Arabic/RTL: Switch language, verify layout flips
-- [ ] Admin: Dashboard stats, order actions (status/audit/anonymize/export), partnership proofs
-- [ ] Reorder: Campaign landing, click/order tracking, opt-out
-- [ ] Code quality: `./vendor/bin/pint --test && ./vendor/bin/phpstan analyse`
-- [ ] CI/CD: Open source configs (GitLab, Woodpecker, Renovate)
-- [ ] Documentation: 15+ files, traceable from SRS → Implementation → Tests
+## Key Features
+
+| Area | Capabilities |
+|------|--------------|
+| **Ordering** | Session basket, guest checkout, server-side `OrderCalculator`, reference-gated confirmation |
+| **Producers** | Per-producer catalogs, pickup locations & slots, partnership-proof uploads |
+| **Reorder** | QR source tracking, campaign landing pages, click/order analytics, phone-hash opt-out |
+| **Privacy** | Consent versioning, `AnonymizeOrder`, anonymized-aware CSV export, audit logs |
+| **Payments** | Stripe Hosted Checkout (optional), verified webhooks, no card data stored |
+| **Admin** | Filament dashboard, validated status state machine, resend/anonymize/export actions |
+| **Platform** | Feature flags (Pennant), structured JSON logging, health checks, rate limiting |
 
 ---
 
@@ -109,6 +110,8 @@ docker run --rm -v $(pwd):/app -w /app php:8.3-cli-alpine sh -c "
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+See [`docs/Architecture.md`](docs/Architecture.md) and [`docs/Decisions.md`](docs/Decisions.md) for details.
+
 ---
 
 ## Stack
@@ -117,13 +120,23 @@ docker run --rm -v $(pwd):/app -w /app php:8.3-cli-alpine sh -c "
 |-------|------------|
 | **Backend** | PHP 8.3+, Laravel 13 |
 | **Admin** | Filament 3 |
-| **Frontend** | Blade, Tailwind CSS v4, Vite |
+| **Frontend** | Blade, Tailwind CSS v4, Vite 8 |
 | **Database** | SQLite (dev), PostgreSQL-ready |
 | **Queue/Cache** | Database (default), Redis (recommended) |
 | **Payments** | Stripe Hosted Checkout (optional) |
 | **Testing** | PHPUnit 12, 56 tests |
 | **Static Analysis** | PHPStan / Larastan (level 5) |
 | **Code Style** | Laravel Pint |
+
+---
+
+## Prerequisites
+
+- **PHP 8.3+** with extensions: `intl`, `zip`, `bcmath`, `pdo`, `pdo_sqlite` (dev) / `pdo_pgsql` (prod)
+- **Composer 2**
+- **Node.js 20+** and npm
+- **A database** — SQLite (zero-config dev) or PostgreSQL
+- *(Optional)* **Redis** for sessions/cache/queue, **Docker** for the one-command setup
 
 ---
 
@@ -153,6 +166,8 @@ php artisan queue:work          # Notifications (separate terminal)
 - URL: `http://127.0.0.1:8000/admin`
 - Email: `admin@liwalocalbasket.ae`
 - Password: `password` (or `ADMIN_PASSWORD` env var)
+
+> **Tip:** On macOS/Linux you can run `make setup` to do all of the above in one step.
 
 ---
 
@@ -259,6 +274,8 @@ STRIPE_WEBHOOK_SECRET=whsec_...     # From Stripe Dashboard → Webhooks
 | **Rate Limiting** | `throttle:5,1` on checkout, opt-out |
 | **IDOR Protection** | Reference-gated order confirmation |
 | **Mass Assignment** | `$fillable` on all models |
+
+See [`docs/Security_issues.md`](docs/Security_issues.md) for threat models.
 
 ---
 
@@ -419,6 +436,19 @@ docs/
 │   └── anonymized-orders.csv
 └── partnership-proof/    # Producer agreements
 ```
+
+---
+
+## Troubleshooting / FAQ
+
+| Symptom | Fix |
+|---------|-----|
+| `419 Page Expired` on forms | Clear sessions/cache: `php artisan cache:clear && php artisan config:clear` |
+| Assets 404 in dev | Run `npm run dev` (Vite) or `npm run build` for production assets |
+| Queue jobs not running | Start a worker: `php artisan queue:work` (or `make queue`) |
+| Stripe webhook not firing | Use ngrok to expose the local server and set `STRIPE_WEBHOOK_SECRET` |
+| Admin login fails | Confirm `ADMIN_PASSWORD` (or seeded `password`) and re-run `php artisan migrate --seed` |
+| RTL layout not flipping | Use `/locale/ar` to switch to Arabic |
 
 ---
 
