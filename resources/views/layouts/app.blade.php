@@ -34,6 +34,7 @@
                 </form>
             @else
                 <a href="{{ route('login') }}" class="rounded-lg px-3 py-2 hover:bg-stone-200 dark:hover:bg-stone-800">{{ __('messages.login') }}</a>
+                <a href="{{ route('register') }}" class="rounded-lg bg-emerald-600 px-3 py-2 text-white hover:bg-emerald-700">{{ __('messages.register') }}</a>
             @endauth
             <span class="mx-1 hidden text-stone-300 sm:inline dark:text-stone-700">|</span>
             <a href="{{ route('locale', 'en') }}"
