@@ -84,19 +84,4 @@
     </div>
 </section>
 @endif
-
-@if ($testimonials->isNotEmpty())
-<section class="mt-12">
-    <h2 class="section-title">{{ __('messages.testimonials') }}</h2>
-    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        @foreach ($testimonials as $testimonial)
-            <figure class="card p-5">
-                <div class="text-amber-500">{{ str_repeat('★', (int) $testimonial->rating) }}</div>
-                <blockquote class="mt-2 text-sm text-stone-600 dark:text-stone-300">{{ $testimonial->content() }}</blockquote>
-                <figcaption class="mt-3 text-sm font-medium">{{ $testimonial->author_name }}</figcaption>
-            </figure>
-        @endforeach
-    </div>
-</section>
-@endif
 @endsection

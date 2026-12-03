@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Producer;
 use App\Models\Product;
-use App\Models\Testimonial;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -25,7 +24,6 @@ class CatalogController extends Controller
             'featured' => $featured,
             'categories' => Category::orderBy('sort_order')->get(),
             'producers' => Producer::active()->orderBy('name_en')->take(6)->get(),
-            'testimonials' => Testimonial::active()->orderBy('sort_order')->take(3)->get(),
         ]);
     }
 
