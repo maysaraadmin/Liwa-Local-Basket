@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\DiscountCode;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\DiscountResolver;
 use App\Services\OrderCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,13 +13,14 @@ use Illuminate\View\View;
 class BasketController extends Controller
 {
     public function __construct(
-        private OrderCalculator $calculator
+        private OrderCalculator $calculator,
+        private DiscountResolver $discountResolver
     ) {}
 
     public function index(): View
     {
         $basket = session('basket', []);
-        $discount = $this->resolveDiscount(session('discount_code'));
+        $discount = $this->discountResolver->resolve(session('discount_code'), $basket);
         $calculation = $this->calculator->calculate($basket, $discount);
 
         return view('basket.index', [
@@ -36,11 +37,10 @@ class BasketController extends Controller
         $validated = $request->validate([
             'product_id' => ['required', 'integer'],
             'variant_id' => ['nullable', 'integer'],
-            'quantity' => ['nullable', 'integer', 'min:1'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $product = Product::active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
+        $product = Product::available()
             ->findOrFail($validated['product_id']);
 
         $variantId = $validated['variant_id'] ?? 0;
@@ -53,7 +53,7 @@ class BasketController extends Controller
         }
 
         $basket = session('basket', []);
-        $basket[$key] = ($basket[$key] ?? 0) + ($validated['quantity'] ?? 1);
+        $basket[$key] = min(99, ($basket[$key] ?? 0) + ($validated['quantity'] ?? 1));
         session(['basket' => $basket]);
 
         return redirect()->route('basket');
@@ -62,10 +62,18 @@ class BasketController extends Controller
     public function update(Request $request, string $key): RedirectResponse
     {
         $validated = $request->validate([
-            'quantity' => ['required', 'integer', 'min:0'],
+            'quantity' => ['required', 'integer', 'min:0', 'max:99'],
         ]);
 
         $basket = session('basket', []);
+
+        // Only allow updating keys that already exist in the basket. This
+        // prevents injecting arbitrary "{product}-{variant}" keys (which could
+        // otherwise pair a product with an unrelated variant at checkout).
+        if (! array_key_exists($key, $basket)) {
+            return redirect()->route('basket');
+        }
+
         $quantity = (int) $validated['quantity'];
 
         if ($quantity < 1) {
@@ -95,11 +103,9 @@ class BasketController extends Controller
         ]);
 
         $code = strtoupper(trim($validated['code']));
-        $discount = DiscountCode::where('code', $code)->first();
+        $discount = $this->discountResolver->resolve($code, session('basket', []));
 
-        $subtotal = (int) $this->calculator->calculate(session('basket', []))['subtotal'];
-
-        if (! $discount || ! $discount->isUsable($subtotal)) {
+        if (! $discount) {
             session()->forget('discount_code');
 
             return redirect()->route('basket')->with('error', __('messages.invalid_discount'));
@@ -115,18 +121,5 @@ class BasketController extends Controller
         session()->forget('discount_code');
 
         return redirect()->route('basket');
-    }
-
-    private function resolveDiscount(?string $code): ?DiscountCode
-    {
-        if (! $code) {
-            return null;
-        }
-
-        $discount = DiscountCode::where('code', $code)->first();
-
-        $subtotal = (int) $this->calculator->calculate(session('basket', []))['subtotal'];
-
-        return ($discount && $discount->isUsable($subtotal)) ? $discount : null;
     }
 }

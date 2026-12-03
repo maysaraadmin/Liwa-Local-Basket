@@ -32,10 +32,10 @@ class OrderConfirmationNotification extends Notification implements ShouldQueue
             ->line(__('messages.order_confirmation_body', ['reference' => $order->reference]))
             ->line(__('messages.order_total', ['total' => 'AED '.number_format((float) $order->total_aed, 2)]))
             ->line(__('messages.pickup_details', [
-                'location' => $order->slot->location->name_en,
-                'address' => $order->slot->location->address,
-                'date' => Carbon::parse($order->slot->date)->toDateString(),
-                'time' => substr($order->slot->start_time, 0, 5).'–'.substr($order->slot->end_time, 0, 5),
+                'location' => optional(optional($order->slot)->location)->name_en ?? __('messages.unknown_location'),
+                'address' => optional(optional($order->slot)->location)->address ?? __('messages.unknown_address'),
+                'date' => optional($order->slot)?->date ? Carbon::parse($order->slot->date)->toDateString() : __('messages.unknown_date'),
+                'time' => optional($order->slot) ? substr($order->slot->start_time, 0, 5).'–'.substr($order->slot->end_time, 0, 5) : __('messages.unknown_time'),
             ]));
 
         foreach ($order->items as $item) {

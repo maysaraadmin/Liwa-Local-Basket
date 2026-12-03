@@ -46,7 +46,7 @@ class PickupSlot extends Model
         }
 
         $activeOrders = $this->orders()
-            ->whereNot('status', 'cancelled')
+            ->whereIn('status', ['confirmed', 'ready', 'fulfilled'])
             ->count();
 
         return $activeOrders >= $this->capacity;

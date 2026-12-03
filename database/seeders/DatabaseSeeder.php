@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminPassword = env('ADMIN_PASSWORD');
+        $adminPassword = config('services.admin_password');
         if (! $adminPassword && app()->environment('production')) {
             throw new \RuntimeException('ADMIN_PASSWORD environment variable must be set in production');
         }

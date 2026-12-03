@@ -17,18 +17,25 @@ class ReorderController extends Controller
     {
         $campaign = Campaign::where('slug', $slug)->firstOrFail();
 
-        CampaignEvent::create([
-            'campaign_id' => $campaign->id,
-            'event_type' => CampaignEvent::TYPE_CLICK,
-            'customer_phone_hash' => session('customer_phone_hash'),
-            'occurred_at' => now(),
-        ]);
+        // Record at most one click per session per campaign so prefetchers and
+        // repeated GETs do not inflate the click metric.
+        $clickKey = 'campaign_click_'.$campaign->slug;
+
+        if (! session()->has($clickKey)) {
+            CampaignEvent::create([
+                'campaign_id' => $campaign->id,
+                'event_type' => CampaignEvent::TYPE_CLICK,
+                'customer_phone_hash' => session('customer_phone_hash'),
+                'occurred_at' => now(),
+            ]);
+
+            session([$clickKey => true]);
+        }
 
         session(['campaign_slug' => $campaign->slug]);
 
         $products = Product::query()
-            ->active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
+            ->available()
             ->when($campaign->audience_type === 'by_producer', function ($query) use ($campaign) {
                 $query->where('producer_id', $campaign->audience_filter['producer_id'] ?? 0);
             })
@@ -56,11 +63,13 @@ class ReorderController extends Controller
 
         $phone = $placeOrder->normalizePhone($validated['phone']);
 
-        if ($phone !== null) {
-            $hash = hash('sha256', $phone);
-            OptOut::updateOrCreate(['phone_hash' => $hash]);
-            session(['customer_phone_hash' => $hash]);
+        if ($phone === null) {
+            return redirect()->route('catalog')->with('error', __('messages.invalid_phone'));
         }
+
+        $hash = CampaignEvent::hashPhone($phone);
+        OptOut::updateOrCreate(['phone_hash' => $hash]);
+        session(['customer_phone_hash' => $hash]);
 
         return redirect()->route('catalog')->with('status', __('messages.you_opted_out'));
     }

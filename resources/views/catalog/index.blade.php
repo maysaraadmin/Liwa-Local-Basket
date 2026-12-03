@@ -35,7 +35,7 @@
 @if ($products->isEmpty())
     <div class="card mt-10 p-10 text-center text-stone-500">{{ __('messages.no_products') }}</div>
 @else
-    @foreach ($products->groupBy('producer_id') as $producerProducts)
+    @foreach ($products->getCollection()->groupBy('producer_id') as $producerProducts)
         @php $producer = $producerProducts->first()->producer; @endphp
         <section class="mt-10">
             <div class="flex items-center justify-between">
@@ -49,5 +49,7 @@
             </div>
         </section>
     @endforeach
+
+    <div class="mt-8">{{ $products->links() }}</div>
 @endif
 @endsection

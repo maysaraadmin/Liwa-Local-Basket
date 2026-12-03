@@ -27,6 +27,10 @@
             <button type="submit" class="btn-primary w-full py-3">{{ __('messages.login') }}</button>
         </form>
 
+        <p class="mt-2 text-right text-sm">
+            <a href="{{ route('password.request') }}" class="text-sm text-emerald-700 hover:underline dark:text-emerald-400">{{ __('messages.forgot_password') }}</a>
+        </p>
+
         <p class="mt-6 text-center text-sm text-stone-500">
             {{ __('messages.no_account') }}
             <a href="{{ route('register') }}" class="font-medium text-emerald-700 hover:underline dark:text-emerald-400">{{ __('messages.create_account') }}</a>

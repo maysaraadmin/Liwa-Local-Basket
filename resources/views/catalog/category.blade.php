@@ -12,7 +12,7 @@
         <h1 class="text-2xl font-bold tracking-tight">{{ $category->name_en }}</h1>
         <p class="text-stone-500">{{ $category->name_ar }}</p>
     </div>
-    <span class="text-sm text-stone-500">{{ $products->count() }} {{ __('messages.products') }}</span>
+    <span class="text-sm text-stone-500">{{ $products->total() }} {{ __('messages.products') }}</span>
 </div>
 
 @if ($products->isEmpty())
@@ -23,5 +23,7 @@
             @include('partials.product-card', ['product' => $product])
         @endforeach
     </div>
+
+    <div class="mt-8">{{ $products->links() }}</div>
 @endif
 @endsection

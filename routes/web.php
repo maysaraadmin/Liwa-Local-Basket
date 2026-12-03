@@ -6,23 +6,32 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
 use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\LocationController;
+use App\Http\Controllers\Customer\PasswordResetController;
 use App\Http\Controllers\Customer\ProfileController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OrderConfirmationController;
+use App\Http\Controllers\PaymentCancelController;
+use App\Http\Controllers\PaymentSuccessController;
 use App\Http\Controllers\QrRedirectController;
 use App\Http\Controllers\ReorderController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\WishlistController;
-use App\Models\Order;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'home'])->name('home');
 
-Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [CustomerAuthController::class, 'login']);
-Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [CustomerAuthController::class, 'register']);
+Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login')->middleware('throttle:5,1');
+Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:5,1');
+Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register')->middleware('throttle:5,1');
+Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
+
+Route::middleware('throttle:5,1')->group(function () {
+    Route::get('/password/reset', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/password/email', [PasswordResetController::class, 'send'])->name('password.email');
+    Route::get('/password/reset/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('/password/reset', [PasswordResetController::class, 'update'])->name('password.update');
+});
 
 Route::middleware('auth:customer')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -61,29 +70,8 @@ Route::get('/orders/{reference}', [OrderConfirmationController::class, 'show'])-
 
 Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 
-Route::get('/checkout/payment/success', function (Request $request) {
-    $order = Order::where('payment_reference', $request->query('session_id'))->first();
+Route::get('/checkout/payment/success', PaymentSuccessController::class)->name('payment.success');
 
-    return $order
-        ? redirect()->route('orders.show', $order->reference)
-        : redirect()->route('catalog');
-})->name('payment.success');
+Route::get('/checkout/payment/cancel', PaymentCancelController::class)->name('payment.cancel');
 
-Route::get('/checkout/payment/cancel', function (Request $request) {
-    $reference = $request->query('reference');
-
-    if ($reference && Order::where('reference', $reference)->exists()) {
-        return redirect()->route('orders.show', $reference)
-            ->with('status', __('messages.payment_cancelled'));
-    }
-
-    return redirect()->route('checkout');
-})->name('payment.cancel');
-
-Route::get('/locale/{code}', function (string $code) {
-    if (in_array($code, ['en', 'ar'], true)) {
-        session(['locale' => $code]);
-    }
-
-    return back();
-})->name('locale');
+Route::get('/locale/{code}', LocaleController::class)->name('locale');

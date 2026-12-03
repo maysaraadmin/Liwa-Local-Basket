@@ -42,13 +42,9 @@ class OrderResource extends Resource
                             ->disabled()
                             ->dehydrated(false),
                         Forms\Components\Select::make('status')
-                            ->options([
-                                'pending' => 'Pending',
-                                'confirmed' => 'Confirmed',
-                                'ready' => 'Ready',
-                                'fulfilled' => 'Fulfilled',
-                                'cancelled' => 'Cancelled',
-                            ])
+                            ->options(Order::STATUSES)
+                            ->disabled()
+                            ->dehydrated(false)
                             ->required(),
                         Forms\Components\TextInput::make('total_aed')
                             ->disabled()
@@ -108,10 +104,6 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('reference')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('customer_name')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('customer_phone')
-                    ->searchable(),
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
                     ->colors([
@@ -150,13 +142,7 @@ class OrderResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'confirmed' => 'Confirmed',
-                        'ready' => 'Ready',
-                        'fulfilled' => 'Fulfilled',
-                        'cancelled' => 'Cancelled',
-                    ]),
+                    ->options(Order::STATUSES),
                 Tables\Filters\SelectFilter::make('pickup_slot_id')
                     ->relationship('slot', 'id')
                     ->label('Pickup slot')
@@ -200,7 +186,6 @@ class OrderResource extends Resource
                             ->options(fn (Order $record) => collect(Order::STATUSES)
                                 ->only($record->getValidTransitions())
                                 ->toArray())
-                            ->default(fn (Order $record) => $record->status)
                             ->required(),
                     ])
                     ->action(function (array $data, Order $record) {
@@ -259,11 +244,6 @@ class OrderResource extends Resource
             ->headerActions([
                 Tables\Actions\ExportAction::make()
                     ->exporter(OrderExporter::class),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
             ]);
     }
 

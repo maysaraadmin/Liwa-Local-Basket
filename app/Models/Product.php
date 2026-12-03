@@ -60,6 +60,15 @@ class Product extends Model
         return $query->where('is_active', true);
     }
 
+    /**
+     * Products that are active and belong to an active producer (storefront-visible).
+     */
+    public function scopeAvailable($query)
+    {
+        return $query->where('is_active', true)
+            ->whereHas('producer', fn ($query) => $query->where('is_active', true));
+    }
+
     public function isSoldOut(): bool
     {
         return $this->stock_status === 'sold_out';

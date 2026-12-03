@@ -14,8 +14,7 @@ class WishlistController extends Controller
         $ids = session('wishlist', []);
 
         $products = Product::query()
-            ->active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
+            ->available()
             ->whereIn('id', $ids)
             ->with(['producer', 'category', 'variants'])
             ->orderBy('name_en')
@@ -26,8 +25,7 @@ class WishlistController extends Controller
 
     public function toggle(Request $request, int $product): RedirectResponse
     {
-        $product = Product::active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
+        $product = Product::available()
             ->findOrFail($product);
 
         $wishlist = session('wishlist', []);

@@ -18,6 +18,8 @@ class EmailChannel implements NotificationChannel
     public function send(Order $order, Producer $producer): array
     {
         try {
+            $order->loadMissing(['items.product', 'slot']);
+
             $items = $order->items->map(fn ($item) => sprintf(
                 '- %s x%d = AED %s',
                 $item->product->name_en ?? 'Item',
@@ -44,6 +46,22 @@ class EmailChannel implements NotificationChannel
             return ['status' => 'sent', 'error' => null];
         } catch (\Throwable $e) {
             Log::error('Email notification failed: '.$e->getMessage());
+
+            return ['status' => 'failed', 'error' => $e->getMessage()];
+        }
+    }
+
+    public function sendToCustomer(Order $order, string $phone, string $message): array
+    {
+        try {
+            Mail::raw($message, function ($mail) use ($order) {
+                $mail->to($order->customer_phone)
+                    ->subject('Liwa Local Basket - '.$order->reference);
+            });
+
+            return ['status' => 'sent', 'error' => null];
+        } catch (\Throwable $e) {
+            Log::error('Email campaign failed: '.$e->getMessage());
 
             return ['status' => 'failed', 'error' => $e->getMessage()];
         }

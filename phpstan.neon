@@ -5,7 +5,7 @@ parameters:
     paths:
         - app
         - tests
-    level: 5
+    level: 8
     ignoreErrors:
         - '#Magic method#'
         - '#PHPDoc tag @property#'

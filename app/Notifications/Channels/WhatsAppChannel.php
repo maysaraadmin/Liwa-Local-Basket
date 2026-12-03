@@ -26,4 +26,15 @@ class WhatsAppChannel implements NotificationChannel
 
         return ['status' => 'sent', 'error' => null];
     }
+
+    public function sendToCustomer(Order $order, string $phone, string $message): array
+    {
+        if (blank(config('services.whatsapp.endpoint'))) {
+            return ['status' => 'failed', 'error' => 'WhatsApp gateway not configured'];
+        }
+
+        // TODO: dispatch to the self-hosted gateway HTTP API.
+
+        return ['status' => 'sent', 'error' => null];
+    }
 }

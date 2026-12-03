@@ -11,7 +11,7 @@
         "laravel/framework": "^13.17",
         "laravel/pennant": "^1.28",
         "laravel/tinker": "^3.0",
-        "stripe/stripe-php": "*"
+        "stripe/stripe-php": "^23"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

@@ -12,6 +12,8 @@ class CampaignEvent extends Model
 
     public const TYPE_SENT = 'sent';
 
+    public const TYPE_FAILED = 'failed';
+
     public const TYPE_CLICK = 'click';
 
     public const TYPE_ORDER = 'order';
@@ -39,5 +41,10 @@ class CampaignEvent extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public static function hashPhone(string $phone): string
+    {
+        return hash_hmac('sha256', $phone, (string) config('app.key'));
     }
 }

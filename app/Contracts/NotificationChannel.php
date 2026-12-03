@@ -14,5 +14,12 @@ interface NotificationChannel
      */
     public function send(Order $order, Producer $producer): array;
 
+    /**
+     * Send a campaign message directly to a customer phone number.
+     *
+     * @return array{status: string, error: ?string}
+     */
+    public function sendToCustomer(Order $order, string $phone, string $message): array;
+
     public function name(): string;
 }

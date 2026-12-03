@@ -39,10 +39,12 @@ class Customer extends Authenticatable
     }
 
     /**
-     * Guest orders are matched to a customer by their (normalized) phone number.
+     * Orders are linked to a customer account when the customer was signed in at
+     * checkout. Guest orders (no account) keep only customer_phone and are not
+     * attached here.
      */
     public function orders(): HasMany
     {
-        return $this->hasMany(Order::class, 'customer_phone', 'phone');
+        return $this->hasMany(Order::class, 'customer_id');
     }
 }

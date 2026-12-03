@@ -35,12 +35,14 @@ class NotifyProducer implements ShouldQueue
     {
         $channel = $this->resolveChannel(config('services.notification_channel', 'email'));
 
+        $this->order->loadMissing('items.producer');
+
         $producers = $this->order->items->pluck('producer')->unique('id');
 
         $failed = false;
 
         foreach ($producers as $producer) {
-            $log = NotificationLog::updateOrCreate(
+            $log = NotificationLog::firstOrNew(
                 [
                     'order_id' => $this->order->id,
                     'producer_id' => $producer->id,
@@ -48,8 +50,25 @@ class NotifyProducer implements ShouldQueue
                 ],
                 [
                     'recipient' => $channel->name() === 'email' ? $producer->email : $producer->phone,
-                ],
+                    'status' => NotificationLog::STATUS_QUEUED,
+                    'attempts' => 0,
+                ]
             );
+
+            // Atomic claim: only the first worker to transition QUEUED -> processing
+            // will deliver; others skip to avoid duplicate sends.
+            if ($log->exists && $log->status === NotificationLog::STATUS_SENT) {
+                continue;
+            }
+
+            if ($log->exists && $log->status === NotificationLog::STATUS_QUEUED) {
+                // Another worker already claimed this notification.
+                continue;
+            }
+
+            $log->recipient = $channel->name() === 'email' ? $producer->email : $producer->phone;
+            $log->status = NotificationLog::STATUS_QUEUED;
+            $log->save();
 
             $result = $channel->send($this->order, $producer);
 

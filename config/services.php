@@ -37,6 +37,8 @@ return [
 
     'notification_channel' => env('NOTIFICATION_CHANNEL', 'email'),
 
+    'admin_password' => env('ADMIN_PASSWORD'),
+
     'whatsapp' => [
         'endpoint' => env('WHATSAPP_ENDPOINT'),
         'token' => env('WHATSAPP_TOKEN'),
@@ -47,7 +49,6 @@ return [
     ],
 
     'stripe' => [
-        'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],

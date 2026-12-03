@@ -15,7 +15,6 @@ class DiscountCode extends Model
         'value',
         'min_total_aed',
         'max_uses',
-        'used_count',
         'expires_at',
         'is_active',
     ];
@@ -30,7 +29,12 @@ class DiscountCode extends Model
         ];
     }
 
-    public function isUsable(int $subtotal): bool
+    public function isUsable(float $subtotal): bool
+    {
+        return $this->isUsableCents((int) round($subtotal * 100));
+    }
+
+    public function isUsableCents(int $subtotalCents): bool
     {
         if (! $this->is_active) {
             return false;
@@ -44,15 +48,24 @@ class DiscountCode extends Model
             return false;
         }
 
-        return $subtotal >= (int) $this->min_total_aed;
+        return $subtotalCents >= (int) round((float) $this->min_total_aed * 100);
     }
 
-    public function discountFor(int $subtotal): float
+    public function discountFor(float $subtotal): float
     {
-        $discount = $this->type === 'percent'
-            ? $subtotal * ((float) $this->value / 100)
-            : (float) $this->value;
+        return $this->discountForCents((int) round($subtotal * 100)) / 100;
+    }
 
-        return round(min($discount, $subtotal), 2);
+    public function discountForCents(int $subtotalCents): int
+    {
+        $valueCents = (int) round((float) $this->value * 100);
+
+        if ($this->type === 'percent') {
+            $discountCents = (int) round($subtotalCents * ($valueCents / 100));
+        } else {
+            $discountCents = $valueCents;
+        }
+
+        return (int) round(min($discountCents, $subtotalCents));
     }
 }

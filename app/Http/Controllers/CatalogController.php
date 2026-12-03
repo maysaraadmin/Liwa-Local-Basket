@@ -13,8 +13,7 @@ class CatalogController extends Controller
     public function home(): View
     {
         $featured = Product::query()
-            ->active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
+            ->available()
             ->with(['producer', 'category', 'variants'])
             ->orderByDesc('id')
             ->take(6)
@@ -38,8 +37,7 @@ class CatalogController extends Controller
         $search = $validated['q'] ?? null;
 
         $products = Product::query()
-            ->active()
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
+            ->available()
             ->with(['producer', 'category', 'variants'])
             ->when($validated['producer'] ?? null, fn ($query, $producerId) => $query->where('producer_id', $producerId))
             ->when($validated['category'] ?? null, fn ($query, $slug) => $query->whereHas('category', fn ($q) => $q->where('slug', $slug)))
@@ -48,12 +46,16 @@ class CatalogController extends Controller
                     ->orWhere('name_ar', 'like', '%'.$term.'%');
             }))
             ->orderBy('name_en')
-            ->get();
+            ->paginate(12)
+            ->withQueryString();
+
+        $producers = Producer::active()->orderBy('name_en')->get();
+        $categories = Category::orderBy('sort_order')->get();
 
         return view('catalog.index', [
             'products' => $products,
-            'producers' => Producer::active()->orderBy('name_en')->get(),
-            'categories' => Category::orderBy('sort_order')->get(),
+            'producers' => $producers,
+            'categories' => $categories,
         ]);
     }
 
@@ -62,12 +64,11 @@ class CatalogController extends Controller
         $category = Category::where('slug', $slug)->firstOrFail();
 
         $products = Product::query()
-            ->active()
+            ->available()
             ->where('category_id', $category->id)
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
             ->with(['producer', 'category', 'variants'])
             ->orderBy('name_en')
-            ->get();
+            ->paginate(12);
 
         return view('catalog.category', [
             'category' => $category,
@@ -87,19 +88,18 @@ class CatalogController extends Controller
         $producer = Producer::active()->findOrFail($producer);
 
         $products = Product::query()
-            ->active()
+            ->available()
             ->where('producer_id', $producer->id)
             ->with(['category', 'variants'])
             ->orderBy('name_en')
-            ->get();
+            ->paginate(12);
 
         $related = Product::query()
-            ->active()
+            ->available()
             ->where('producer_id', '!=', $producer->id)
-            ->whereHas('producer', fn ($query) => $query->where('is_active', true))
             ->with(['producer', 'category', 'variants'])
-            ->inRandomOrder()
-            ->take(3)
+            ->orderBy('id')
+            ->limit(3)
             ->get();
 
         return view('catalog.producer', [

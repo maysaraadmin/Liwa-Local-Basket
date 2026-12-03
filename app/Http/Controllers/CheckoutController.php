@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Actions\PlaceOrder;
 use App\Contracts\PaymentGateway;
-use App\Models\DiscountCode;
+use App\Http\Requests\Customer\PlaceOrderRequest;
 use App\Models\PickupSlot;
+use App\Services\DiscountResolver;
 use App\Services\OrderCalculator;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -17,13 +17,14 @@ use Illuminate\View\View;
 class CheckoutController extends Controller
 {
     public function __construct(
-        private OrderCalculator $calculator
+        private OrderCalculator $calculator,
+        private DiscountResolver $discountResolver
     ) {}
 
     public function create(): View|RedirectResponse
     {
         $basket = session('basket', []);
-        $discount = $this->resolveDiscount(session('discount_code'));
+        $discount = $this->discountResolver->resolve(session('discount_code'), $basket);
         $calculation = $this->calculator->calculate($basket, $discount);
 
         if ($calculation['lines'] === []) {
@@ -32,10 +33,11 @@ class CheckoutController extends Controller
 
         $slots = PickupSlot::with('location')
             ->where('is_closed', false)
+            ->withCount(['orders as active_order_count' => fn ($q) => $q->whereNot('status', 'cancelled')])
             ->orderBy('date')
             ->orderBy('start_time')
             ->get()
-            ->filter(fn (PickupSlot $slot) => $slot->isSelectable());
+            ->filter(fn (PickupSlot $slot) => $slot->capacity === null || $slot->active_order_count < $slot->capacity);
 
         $token = (string) Str::uuid();
         session(['checkout_token' => $token]);
@@ -55,24 +57,23 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, PlaceOrder $placeOrder): RedirectResponse
+    public function store(PlaceOrderRequest $request, PlaceOrder $placeOrder): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:32'],
-            'pickup_slot_id' => ['required', 'integer'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'consent' => ['accepted'],
-            'token' => ['required', 'string'],
-            'payment_method' => ['nullable', 'in:pickup,card'],
-        ]);
+        $validated = $request->validatedData();
 
         if (! $request->session()->has('checkout_token') || $validated['token'] !== session('checkout_token')) {
+            $reference = session('checkout_order_reference');
+
+            if ($reference) {
+                return redirect()->route('orders.show', $reference)
+                    ->with('status', __('messages.order_already_placed'));
+            }
+
             return redirect()->route('basket')->with('error', __('messages.empty_basket'));
         }
 
         $basket = session('basket', []);
-        $discount = $this->resolveDiscount(session('discount_code'));
+        $discount = $this->discountResolver->resolve(session('discount_code'), $basket);
 
         try {
             $order = $placeOrder->execute([
@@ -80,9 +81,11 @@ class CheckoutController extends Controller
                 'phone' => $validated['phone'],
                 'pickup_slot_id' => $validated['pickup_slot_id'],
                 'notes' => $validated['notes'] ?? null,
-                'consent' => $request->boolean('consent'),
+                'consent' => $validated['consent'] ?? false,
                 'locale' => app()->getLocale(),
                 'source_qr_slug' => $request->input('src') ?: session('source_qr_slug'),
+                'campaign_slug' => session('campaign_slug'),
+                'customer_id' => Auth::guard('customer')->id(),
                 'payment_method' => $validated['payment_method'] ?? 'pickup',
                 'discount_code' => $discount?->code,
             ], $basket);
@@ -90,23 +93,13 @@ class CheckoutController extends Controller
             return redirect()->back()->withErrors($e->errors())->withInput();
         }
 
+        session(['checkout_order_reference' => $order->reference]);
+        session()->forget(['basket', 'checkout_token', 'discount_code']);
+
         if ($order->payment_method === 'card') {
             return redirect()->away(app(PaymentGateway::class)->createCheckoutSession($order));
         }
 
         return redirect()->route('orders.show', $order->reference);
-    }
-
-    private function resolveDiscount(?string $code): ?DiscountCode
-    {
-        if (! $code) {
-            return null;
-        }
-
-        $discount = DiscountCode::where('code', $code)->first();
-
-        $subtotal = (int) $this->calculator->calculate(session('basket', []))['subtotal'];
-
-        return ($discount && $discount->isUsable($subtotal)) ? $discount : null;
     }
 }
