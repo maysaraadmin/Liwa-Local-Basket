@@ -9,32 +9,55 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 </head>
-<body class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
-<header class="border-b border-stone-200 dark:border-stone-800">
-    <nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4">
-        <a href="{{ route('home') }}" class="text-lg font-semibold">
-            {{ __('messages.app_name') }}
+<body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+<a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-white">
+    {{ __('messages.skip_to_content') }}
+</a>
+
+<header class="sticky top-0 z-40 border-b border-stone-200/70 bg-stone-50/80 backdrop-blur dark:border-stone-800/70 dark:bg-stone-950/80">
+    <nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+        <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-semibold">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">{{ __('messages.brand_mark') }}</span>
+            <span>{{ __('messages.app_name') }}</span>
         </a>
-        <div class="flex items-center gap-3 text-sm">
-            <a href="{{ route('catalog') }}" class="hover:underline">{{ __('messages.catalog') }}</a>
-            <a href="{{ route('catalog.producers') }}" class="hover:underline">{{ __('messages.producers') }}</a>
-            <a href="{{ route('wishlist') }}" class="hover:underline">{{ __('messages.wishlist') }}</a>
-            <a href="{{ route('basket') }}" class="hover:underline">{{ __('messages.basket') }}</a>
-            <span class="text-stone-300 dark:text-stone-700">|</span>
+        <div class="flex items-center gap-1 text-sm sm:gap-2">
+            <a href="{{ route('catalog') }}" class="rounded-lg px-3 py-2 hover:bg-stone-200 dark:hover:bg-stone-800">{{ __('messages.catalog') }}</a>
+            <a href="{{ route('catalog.producers') }}" class="hidden rounded-lg px-3 py-2 hover:bg-stone-200 sm:inline-block dark:hover:bg-stone-800">{{ __('messages.producers') }}</a>
+            <a href="{{ route('wishlist') }}" class="rounded-lg px-3 py-2 hover:bg-stone-200 dark:hover:bg-stone-800">{{ __('messages.wishlist') }}</a>
+            <a href="{{ route('basket') }}" class="rounded-lg px-3 py-2 hover:bg-stone-200 dark:hover:bg-stone-800">{{ __('messages.basket') }}</a>
+            <span class="mx-1 hidden text-stone-300 sm:inline dark:text-stone-700">|</span>
             <a href="{{ route('locale', 'en') }}"
-               class="rounded px-2 py-1 {{ app()->getLocale() === 'en' ? 'bg-emerald-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-stone-800' }}">EN</a>
+               class="rounded-lg px-2 py-1 {{ app()->getLocale() === 'en' ? 'bg-emerald-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-stone-800' }}">EN</a>
             <a href="{{ route('locale', 'ar') }}"
-               class="rounded px-2 py-1 {{ app()->getLocale() === 'ar' ? 'bg-emerald-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-stone-800' }}">AR</a>
+               class="rounded-lg px-2 py-1 {{ app()->getLocale() === 'ar' ? 'bg-emerald-600 text-white' : 'hover:bg-stone-200 dark:hover:bg-stone-800' }}">AR</a>
         </div>
     </nav>
 </header>
 
-<main class="mx-auto max-w-5xl px-4 py-8">
+<main id="content" class="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+    @if (session('status'))
+        <div class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+            <span>{{ session('status') }}</span>
+        </div>
+    @endif
+    @if (session('error'))
+        <div class="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
+
     @yield('content')
 </main>
 
-<footer class="mx-auto max-w-5xl px-4 py-8 text-center text-xs text-stone-500">
-    {{ __('messages.app_name') }} · {{ __('messages.tagline') }}
+<footer class="border-t border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
+    <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-stone-500 sm:flex-row dark:text-stone-400">
+        <p>{{ __('messages.app_name') }} · {{ __('messages.tagline') }}</p>
+        <div class="flex items-center gap-4">
+            <a href="{{ route('catalog') }}" class="hover:text-emerald-700 dark:hover:text-emerald-400">{{ __('messages.catalog') }}</a>
+            <a href="{{ route('catalog.producers') }}" class="hover:text-emerald-700 dark:hover:text-emerald-400">{{ __('messages.producers') }}</a>
+            <a href="{{ route('wishlist') }}" class="hover:text-emerald-700 dark:hover:text-emerald-400">{{ __('messages.wishlist') }}</a>
+        </div>
+    </div>
 </footer>
 </body>
 </html>
